@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>¿Cuántas abejas pasaron? · CicloRecreoVía</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#30363d;
+    --orange:#f97316; --teal:#00d4aa; --honey:#fbbf24; --text:#f0f6fc; --muted:#8b949e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center}
+  .screen.on{display:flex}
+
+  /* INICIO */
+  #inicio .logo{font-size:clamp(90px,26vw,180px);line-height:1;animation:flota 2.2s ease-in-out infinite}
+  @keyframes flota{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+  h1{font-weight:900;font-size:clamp(34px,9vw,72px);line-height:1.05;margin:18px 0 10px}
+  h1 span{color:var(--honey)}
+  .sub{color:var(--muted);font-size:clamp(18px,4.6vw,28px);font-weight:700;max-width:640px;margin-bottom:34px}
+  .btn{border:none;border-radius:22px;font-family:inherit;font-weight:900;cursor:pointer;
+    font-size:clamp(26px,7vw,44px);padding:22px 40px;width:min(92vw,520px);color:#0d1117;background:var(--orange);
+    box-shadow:0 8px 0 #b45309;transition:transform .08s, box-shadow .08s}
+  .btn:active{transform:translateY(6px);box-shadow:0 2px 0 #b45309}
+  .btn.teal{background:var(--teal);box-shadow:0 8px 0 #00977a}
+  .btn.teal:active{box-shadow:0 2px 0 #00977a}
+  .marca{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;color:var(--muted);font-weight:800;font-size:16px;letter-spacing:.5px}
+  #btnConfig{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:56px;height:56px;border-radius:16px;
+    border:2px solid var(--line);background:var(--panel);color:var(--muted);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #btnConfig:active{background:#21262d}
+
+  /* VUELO */
+  #vuelo{padding:0;background:linear-gradient(#7dd3fc 0%,#bae6fd 62%,#a7f3d0 80%,#4ade80 100%)}
+  #cielo{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(140px,45vw,320px);font-weight:900;color:var(--orange);text-shadow:0 8px 0 rgba(0,0,0,.18)}
+  #cuenta.pop{animation:pop .9s ease-out}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+
+  /* RESPUESTA */
+  #respuesta{justify-content:space-between;gap:14px}
+  .preg{font-weight:900;font-size:clamp(28px,7.4vw,52px);line-height:1.1;margin-top:6px}
+  .preg span{color:var(--honey)}
+  #display{width:min(94vw,560px);min-height:clamp(96px,22vw,150px);border-radius:24px;background:var(--panel);
+    border:4px solid var(--honey);display:flex;align-items:center;justify-content:center;
+    font-size:clamp(72px,20vw,128px);font-weight:900;letter-spacing:4px;color:var(--text)}
+  #display.vacio{color:#3b4350}
+  .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(94vw,560px);flex:1;max-height:520px}
+  .tecla{border:none;border-radius:20px;background:#21262d;color:var(--text);font-family:inherit;font-weight:900;
+    font-size:clamp(38px,10vw,60px);min-height:68px;cursor:pointer;box-shadow:0 5px 0 #0a0d12;transition:transform .06s}
+  .tecla:active{transform:translateY(4px);box-shadow:0 1px 0 #0a0d12;background:#2d333b}
+  .tecla.borrar{color:var(--orange)}
+  .tecla.ok{background:var(--teal);color:#0d1117;box-shadow:0 5px 0 #00977a}
+  .tecla.ok:disabled{opacity:.35}
+  .tecla.off{visibility:hidden}
+
+  /* RESULTADO */
+  #resultado .etq{color:var(--muted);font-weight:800;font-size:clamp(20px,5vw,30px);text-transform:uppercase;letter-spacing:1px}
+  #resultado .grande{font-size:clamp(110px,32vw,220px);font-weight:900;line-height:1;color:var(--honey);margin:4px 0 18px}
+  .fila{display:flex;gap:14px;width:min(94vw,560px);margin-bottom:24px}
+  .caja{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 8px}
+  .caja b{display:block;font-size:clamp(44px,12vw,72px);font-weight:900;line-height:1.1}
+  .caja small{color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase}
+  #veredicto{font-weight:900;font-size:clamp(30px,8vw,54px);margin-bottom:26px}
+
+  /* CONFIGURACIÓN */
+  #config{justify-content:flex-start;gap:16px;overflow-y:auto}
+  #config h2{font-weight:900;font-size:clamp(30px,8vw,48px);margin:6px 0 4px}
+  .campos{width:min(94vw,560px);display:flex;flex-direction:column;gap:14px}
+  .par{display:flex;gap:14px}
+  .campo{flex:1;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:12px 10px;cursor:pointer;text-align:center}
+  .campo.activo{border-color:var(--honey)}
+  .campo small{display:block;color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase;letter-spacing:.5px}
+  .campo b{display:block;font-size:clamp(44px,12vw,68px);font-weight:900;line-height:1.15}
+  .grupo-tit{color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+  .opciones{display:flex;flex-direction:column;gap:10px}
+  .opcion{border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:16px 12px;
+    font-family:inherit;font-weight:900;font-size:clamp(22px,5.6vw,32px);cursor:pointer}
+  .opcion.sel{border-color:var(--teal);background:rgba(0,212,170,.12);color:var(--teal)}
+  #cfgError{color:var(--orange);font-weight:800;font-size:clamp(17px,4.4vw,22px);min-height:1.3em}
+  .acciones{display:flex;gap:14px;width:min(94vw,560px);margin-top:4px}
+  .acciones .btn{width:auto;flex:1;font-size:clamp(22px,6vw,34px);padding:18px 10px}
+  .btn.gris{background:#21262d;color:var(--text);box-shadow:0 8px 0 #0a0d12}
+  .btn.gris:active{box-shadow:0 2px 0 #0a0d12}
+
+  /* Teclado emergente de configuración */
+  #hoja{position:fixed;left:0;right:0;bottom:0;background:#0b0f14;border-top:3px solid var(--honey);border-radius:26px 26px 0 0;
+    padding:16px 16px max(16px,env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:12px;z-index:10;
+    box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+  #hoja.on{display:flex}
+  #hojaTit{color:var(--muted);font-weight:800;font-size:clamp(17px,4.4vw,22px);text-transform:uppercase}
+  #hojaVal{font-size:clamp(56px,15vw,90px);font-weight:900;line-height:1;color:var(--honey)}
+  #hoja .teclado{flex:none}
+  #hoja .tecla{min-height:62px;font-size:clamp(32px,8.5vw,50px)}
+</style>
+</head>
+<body>
+
+<!-- INICIO -->
+<section id="inicio" class="screen on">
+  <button id="btnConfig" aria-label="Configuración">⚙️</button>
+  <div class="logo">🐝</div>
+  <h1>¿Cuántas <span>abejas</span><br>pasaron?</h1>
+  <p class="sub" id="subInicio">Mira con atención: las abejas cruzarán la pantalla durante 6 segundos. ¡Cuéntalas!</p>
+  <button class="btn" id="btnJugar">¡JUGAR!</button>
+  <div class="marca">CicloRecreoVía</div>
+</section>
+
+<!-- VUELO -->
+<section id="vuelo" class="screen">
+  <canvas id="cielo"></canvas>
+  <div id="cuenta"></div>
+</section>
+
+<!-- RESPUESTA -->
+<section id="respuesta" class="screen">
+  <div class="preg">¿Cuántas <span>abejas</span> pasaron?</div>
+  <div id="display" class="vacio">0</div>
+  <div class="teclado" id="teclado">
+    <button class="tecla" data-k="1">1</button><button class="tecla" data-k="2">2</button><button class="tecla" data-k="3">3</button>
+    <button class="tecla" data-k="4">4</button><button class="tecla" data-k="5">5</button><button class="tecla" data-k="6">6</button>
+    <button class="tecla" data-k="7">7</button><button class="tecla" data-k="8">8</button><button class="tecla" data-k="9">9</button>
+    <button class="tecla borrar" data-k="del">⌫</button><button class="tecla" data-k="0">0</button><button class="tecla ok" data-k="ok" id="btnOk" disabled>OK</button>
+  </div>
+</section>
+
+<!-- RESULTADO -->
+<section id="resultado" class="screen">
+  <div class="etq">Pasaron</div>
+  <div class="grande" id="rReal">0</div>
+  <div class="fila">
+    <div class="caja"><b id="rResp">0</b><small>Tu respuesta</small></div>
+    <div class="caja"><b id="rDif">0</b><small>Diferencia</small></div>
+  </div>
+  <div id="veredicto"></div>
+  <button class="btn teal" id="btnOtra">JUGAR DE NUEVO</button>
+</section>
+
+<!-- CONFIGURACIÓN -->
+<section id="config" class="screen">
+  <h2>⚙️ Configuración</h2>
+  <div class="campos">
+    <div class="par">
+      <div class="campo" data-campo="min"><small>Mínimo abejas</small><b id="vMin">500</b></div>
+      <div class="campo" data-campo="max"><small>Máximo abejas</small><b id="vMax">600</b></div>
+    </div>
+    <div class="campo" data-campo="seg"><small>Segundos de vuelo (primera a última)</small><b id="vSeg">6</b></div>
+    <div class="grupo-tit">Sentido del vuelo</div>
+    <div class="opciones">
+      <button class="opcion" data-sentido="ld">Solo izquierda → derecha</button>
+      <button class="opcion" data-sentido="ambos">Izquierda → derecha y derecha → izquierda</button>
+    </div>
+    <div id="cfgError"></div>
+  </div>
+  <div class="acciones">
+    <button class="btn gris" id="cfgCancelar">CANCELAR</button>
+    <button class="btn teal" id="cfgGuardar">GUARDAR</button>
+  </div>
+</section>
+
+<!-- Teclado emergente para configuración -->
+<div id="hoja">
+  <div id="hojaTit"></div>
+  <div id="hojaVal">0</div>
+  <div class="teclado" id="teclado2">
+    <button class="tecla" data-k="1">1</button><button class="tecla" data-k="2">2</button><button class="tecla" data-k="3">3</button>
+    <button class="tecla" data-k="4">4</button><button class="tecla" data-k="5">5</button><button class="tecla" data-k="6">6</button>
+    <button class="tecla" data-k="7">7</button><button class="tecla" data-k="8">8</button><button class="tecla" data-k="9">9</button>
+    <button class="tecla" data-k="," id="teclaComa">,</button><button class="tecla" data-k="0">0</button><button class="tecla borrar" data-k="del">⌫</button>
+  </div>
+  <button class="btn teal" id="hojaOk" style="font-size:clamp(24px,6.5vw,36px);padding:16px">LISTO</button>
+</div>
+
+<script>
+/* ===== CONFIGURACIÓN (valores por defecto; se guardan en el dispositivo) ===== */
+const DEFECTO = { min:500, max:600, seg:6, sentido:'ld' };
+const CLAVE_LS = 'crv_abejas_config';
+let cfg = {...DEFECTO};
+try{ const g = JSON.parse(localStorage.getItem(CLAVE_LS)); if(g) cfg = {...DEFECTO, ...g}; }catch(e){}
+
+/* ===== UTILIDADES ===== */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('es-CL', {maximumFractionDigits:1});
+const rnd = (a,b) => a + Math.random()*(b-a);
+function mostrar(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
+function actualizarTextoInicio(){
+  $('subInicio').textContent = `Mira con atención: las abejas cruzarán la pantalla durante ${fmt(cfg.seg)} segundos. ¡Cuéntalas!`;
+}
+
+/* ===== CANVAS ===== */
+const cv = $('cielo'), ctx = cv.getContext('2d');
+let W=0, H=0, DPR=1;
+function ajustar(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', ajustar);
+
+/* ===== DIBUJO DE UNA ABEJA (dir = 1 mira a la derecha, -1 a la izquierda) ===== */
+function dibujarAbeja(x, y, s, fase, dir){
+  ctx.save();
+  ctx.translate(x, y);
+  if(dir < 0) ctx.scale(-1, 1);
+  const ala = 0.55 + 0.45*Math.abs(Math.sin(fase));
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.strokeStyle = 'rgba(60,80,100,.45)'; ctx.lineWidth = s*0.04;
+  ctx.beginPath(); ctx.ellipse(-s*0.12, -s*0.42*ala, s*0.26, s*0.38*ala, -0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse( s*0.12, -s*0.40*ala, s*0.22, s*0.32*ala,  0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.ellipse(0, 0, s*0.55, s*0.36, 0, 0, Math.PI*2); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = '#1f2328';
+  for(const dx of [-0.30, -0.02, 0.26]) ctx.fillRect(dx*s - s*0.07, -s*0.4, s*0.14, s*0.8);
+  ctx.restore();
+  ctx.fillStyle = '#1f2328';
+  ctx.beginPath(); ctx.moveTo(-s*0.55, -s*0.06); ctx.lineTo(-s*0.75, 0); ctx.lineTo(-s*0.55, s*0.06); ctx.fill();
+  ctx.beginPath(); ctx.arc(s*0.58, -s*0.02, s*0.2, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(s*0.64, -s*0.07, s*0.065, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+/* ===== JUEGO ===== */
+let abejas = [], total = 0, t0 = 0, anim = null, respuesta = '', DURACION = 6000;
+
+function crearAbejas(){
+  DURACION = cfg.seg * 1000;
+  total = Math.floor(rnd(cfg.min, cfg.max + 1));            // entre mínimo y máximo, ambos incluidos
+  // tamaño según cantidad: menos abejas = más grandes
+  const factor = total <= 150 ? 0.075 : total <= 350 ? 0.065 : 0.055;
+  const tam = Math.max(20, Math.min(W, H) * factor);
+  const margenSup = tam*0.9, margenInf = H*0.14 + tam*0.6;
+  // cuánto tarda cada abeja en cruzar (nunca más del 70% del vuelo total)
+  const durBase = Math.min(2150, DURACION * 0.7);
+  abejas = [];
+  for(let i=0;i<total;i++){
+    const s = tam * rnd(0.85, 1.15);
+    const dur = durBase * rnd(0.8, 1.2);
+    let inicio;
+    if(i===0) inicio = 0;                                   // la primera aparece en t = 0
+    else if(i===1) inicio = DURACION - dur;                 // la última desaparece justo al final
+    else inicio = rnd(0, DURACION - dur);
+    const dir = cfg.sentido === 'ambos' ? (Math.random() < 0.5 ? 1 : -1) : 1;
+    abejas.push({
+      s, dur, inicio, dir,
+      y: rnd(margenSup, H - margenInf),
+      amp: rnd(4, 14), frec: rnd(4, 9), fase0: rnd(0, 6.28),
+      aleteo: rnd(38, 52)
+    });
+  }
+}
+
+function cuadro(ahora){
+  const t = ahora - t0;
+  ctx.clearRect(0,0,W,H);
+  for(const a of abejas){
+    const p = (t - a.inicio) / a.dur;
+    if(p < 0 || p > 1) continue;
+    const izq = -a.s*0.8, der = W + a.s*0.8;
+    const x = a.dir > 0 ? izq + (der - izq) * p : der - (der - izq) * p;
+    const y = a.y + Math.sin(t/1000*a.frec + a.fase0) * a.amp;
+    dibujarAbeja(x, y, a.s, t/1000*a.aleteo, a.dir);
+  }
+  if(t < DURACION) anim = requestAnimationFrame(cuadro);
+  else { ctx.clearRect(0,0,W,H); setTimeout(irARespuesta, 250); }
+}
+
+function cuentaRegresiva(){
+  mostrar('vuelo'); ajustar(); ctx.clearRect(0,0,W,H);
+  crearAbejas();
+  const el = $('cuenta'); let n = 3;
+  const paso = () => {
+    if(n>0){ el.textContent=n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); n--; setTimeout(paso, 900); }
+    else { el.textContent=''; t0 = performance.now(); anim = requestAnimationFrame(cuadro); }
+  };
+  paso();
+}
+
+function irARespuesta(){ respuesta = ''; pintarDisplay(); mostrar('respuesta'); }
+
+function pintarDisplay(){
+  const d = $('display');
+  d.textContent = respuesta === '' ? '0' : fmt(parseInt(respuesta,10));
+  d.classList.toggle('vacio', respuesta==='');
+  $('btnOk').disabled = respuesta==='';
+}
+
+$('teclado').addEventListener('click', e=>{
+  const b = e.target.closest('.tecla'); if(!b) return;
+  const k = b.dataset.k;
+  if(k==='del') respuesta = respuesta.slice(0,-1);
+  else if(k==='ok'){ if(respuesta!=='') mostrarResultado(); return; }
+  else if(respuesta.length < 5){ respuesta = (respuesta==='0' ? '' : respuesta) + k; }
+  pintarDisplay();
+});
+
+function mostrarResultado(){
+  const r = parseInt(respuesta,10);
+  const dif = Math.abs(r - total);
+  $('rReal').textContent = fmt(total);
+  $('rResp').textContent = fmt(r);
+  $('rDif').textContent  = fmt(dif);
+  let v, c;
+  if(dif===0){ v='¡EXACTO! 🏆'; c='var(--teal)'; }
+  else if(dif<=5){ v='¡Muy cerca! 🐝'; c='var(--honey)'; }
+  else if(dif<=15){ v='¡Bien! Casi…'; c='var(--orange)'; }
+  else { v='¡Sigue intentando!'; c='var(--muted)'; }
+  const ver = $('veredicto'); ver.textContent=v; ver.style.color=c;
+  mostrar('resultado');
+}
+
+/* ===== PANTALLA DE CONFIGURACIÓN ===== */
+let borrador = {}, campoActivo = null, entrada = '';
+const TITULOS = { min:'Mínimo de abejas', max:'Máximo de abejas', seg:'Segundos de vuelo' };
+
+function pintarConfig(){
+  $('vMin').textContent = fmt(borrador.min);
+  $('vMax').textContent = fmt(borrador.max);
+  $('vSeg').textContent = fmt(borrador.seg);
+  document.querySelectorAll('.opcion').forEach(o=>o.classList.toggle('sel', o.dataset.sentido===borrador.sentido));
+}
+function abrirConfig(){
+  borrador = {...cfg}; $('cfgError').textContent=''; pintarConfig(); mostrar('config');
+}
+document.querySelectorAll('.campo').forEach(c=>c.addEventListener('click', ()=>{
+  campoActivo = c.dataset.campo; entrada = '';
+  document.querySelectorAll('.campo').forEach(x=>x.classList.toggle('activo', x===c));
+  $('hojaTit').textContent = TITULOS[campoActivo];
+  $('teclaComa').classList.toggle('off', campoActivo!=='seg');   // decimal solo para segundos
+  $('hojaVal').textContent = fmt(borrador[campoActivo]);
+  $('hoja').classList.add('on');
+}));
+$('teclado2').addEventListener('click', e=>{
+  const b = e.target.closest('.tecla'); if(!b || b.classList.contains('off')) return;
+  const k = b.dataset.k;
+  if(k==='del') entrada = entrada.slice(0,-1);
+  else if(k===','){ if(!entrada.includes(',')) entrada = (entrada===''?'0':entrada) + ','; }
+  else {
+    const dec = entrada.split(',')[1];
+    if(dec !== undefined && dec.length >= 1) return;               // un decimal como máximo
+    if(entrada.replace(',','').length >= 5) return;
+    entrada = (entrada==='0' ? '' : entrada) + k;
+  }
+  $('hojaVal').textContent = entrada === '' ? '0' : entrada;
+});
+$('hojaOk').addEventListener('click', ()=>{
+  if(entrada !== ''){
+    const n = parseFloat(entrada.replace(',','.'));
+    borrador[campoActivo] = campoActivo==='seg' ? n : Math.round(n);
+  }
+  $('hoja').classList.remove('on');
+  document.querySelectorAll('.campo').forEach(x=>x.classList.remove('activo'));
+  $('cfgError').textContent=''; pintarConfig();
+});
+document.querySelectorAll('.opcion').forEach(o=>o.addEventListener('click', ()=>{ borrador.sentido = o.dataset.sentido; pintarConfig(); }));
+$('cfgCancelar').addEventListener('click', ()=>{ $('hoja').classList.remove('on'); mostrar('inicio'); });
+$('cfgGuardar').addEventListener('click', ()=>{
+  const err = $('cfgError');
+  if(!(borrador.min >= 1)) return err.textContent = 'El mínimo debe ser al menos 1.';
+  if(borrador.max < borrador.min) return err.textContent = 'El máximo no puede ser menor que el mínimo.';
+  if(!(borrador.seg >= 1)) return err.textContent = 'Los segundos deben ser al menos 1.';
+  cfg = {...borrador};
+  try{ localStorage.setItem(CLAVE_LS, JSON.stringify(cfg)); }catch(e){}
+  actualizarTextoInicio(); mostrar('inicio');
+});
+
+/* ===== ARRANQUE ===== */
+$('btnJugar').addEventListener('click', cuentaRegresiva);
+$('btnOtra').addEventListener('click', ()=>mostrar('inicio'));
+$('btnConfig').addEventListener('click', abrirConfig);
+actualizarTextoInicio();
+ajustar();
+</script>
+</body>
+</html>
