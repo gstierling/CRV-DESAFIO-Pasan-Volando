@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<title>¿Cuántas abejas pasaron? · CicloRecreoVía</title>
+<title>¿Cuántos pasan? · CicloRecreoVía</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -14,100 +14,203 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
   .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center}
+    padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));text-align:center}
+  #inicio,#resultado{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .cuerpo{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .screen.on{display:flex}
+  .col{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 
-  /* INICIO */
-  #inicio .logo{font-size:clamp(90px,26vw,180px);line-height:1;animation:flota 2.2s ease-in-out infinite}
-  @keyframes flota{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
-  h1{font-weight:900;font-size:clamp(34px,9vw,72px);line-height:1.05;margin:18px 0 10px}
-  h1 span{color:var(--honey)}
-  .sub{color:var(--muted);font-size:clamp(18px,4.6vw,28px);font-weight:700;max-width:640px;margin-bottom:34px}
+  /* ---------- BOTONES ---------- */
   .btn{border:none;border-radius:22px;font-family:inherit;font-weight:900;cursor:pointer;
-    font-size:clamp(26px,7vw,44px);padding:22px 40px;width:min(92vw,520px);color:#0d1117;background:var(--orange);
+    font-size:clamp(22px,min(7vw,4.6vh),44px);padding:clamp(12px,2.2vh,22px) 30px;width:min(92vw,520px);color:#0d1117;background:var(--orange);
     box-shadow:0 8px 0 #b45309;transition:transform .08s, box-shadow .08s}
   .btn:active{transform:translateY(6px);box-shadow:0 2px 0 #b45309}
   .btn.teal{background:var(--teal);box-shadow:0 8px 0 #00977a}
   .btn.teal:active{box-shadow:0 2px 0 #00977a}
-  .marca{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;color:var(--muted);font-weight:800;font-size:16px;letter-spacing:.5px}
-  #btnConfig{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:56px;height:56px;border-radius:16px;
-    border:2px solid var(--line);background:var(--panel);color:var(--muted);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .btn.gris{background:#21262d;color:var(--text);box-shadow:0 8px 0 #0a0d12}
+  .btn.gris:active{box-shadow:0 2px 0 #0a0d12}
+
+  /* ---------- INICIO ---------- */
+  #desafio{font-weight:900;font-size:clamp(22px,min(9vw,5.4vh),64px);line-height:1.05;color:var(--orange);margin-bottom:1vmin;
+    text-shadow:0 4px 0 rgba(0,0,0,.35);word-break:break-word;max-width:94vw}
+  #desafio:empty{display:none}
+  @media (orientation:portrait){ #desafio{padding:0 62px} }
+  #desafio,#logo,.sub,#infoInicio span{cursor:pointer;transition:transform .08s}
+  #desafio:active,#logo:active,.sub:active,#infoInicio span:active{transform:scale(.95)}
+  #hojaErr{color:var(--orange);font-weight:800;font-size:clamp(15px,4vmin,20px);min-height:1.2em;max-width:90vw}
+  #hojaCerrar{background:none;border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:clamp(17px,4.4vmin,22px);padding:4px 12px;cursor:pointer}
+  .destello{animation:destello 1.4s ease-out}
+  @keyframes destello{0%,40%{box-shadow:0 0 0 4px var(--honey)}100%{box-shadow:0 0 0 0 transparent}}
+  #logo{height:clamp(60px,min(44vw,29vh - 75px),240px);width:auto;animation:flota 2.2s ease-in-out infinite}
+  @keyframes flota{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+  h1{font-weight:900;font-size:clamp(22px,min(9vw,5.6vh),72px);line-height:1.05;margin:1vh 0 1.2vh}
+  h1 span,.preg span{color:var(--honey)}
+  .sub{display:inline-block;background:rgba(0,212,170,.14);border:3px solid var(--teal);color:var(--teal);border-radius:999px;
+    padding:.2em 1em;font-size:clamp(18px,min(6.4vw,4.4vh),42px);font-weight:900;margin-bottom:clamp(10px,2.4vh,30px)}
+  h1.dos{font-size:clamp(20px,min(7.4vw,4.6vh),60px)}
+  .marca{flex:none;margin-top:10px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.5px;pointer-events:none}
+  #btnConfig{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:56px;height:56px;border-radius:16px;
+    border:2px solid var(--line);background:var(--panel);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
   #btnConfig:active{background:#21262d}
 
-  /* VUELO */
+  /* ---------- VUELO ---------- */
   #vuelo{padding:0;background:linear-gradient(#7dd3fc 0%,#bae6fd 62%,#a7f3d0 80%,#4ade80 100%)}
   #cielo{position:absolute;inset:0;width:100%;height:100%;display:block}
   #cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:clamp(140px,45vw,320px);font-weight:900;color:var(--orange);text-shadow:0 8px 0 rgba(0,0,0,.18)}
+    font-size:clamp(130px,45vmin,320px);font-weight:900;color:var(--orange);text-shadow:0 8px 0 rgba(0,0,0,.18)}
   #cuenta.pop{animation:pop .9s ease-out}
   @keyframes pop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
 
-  /* RESPUESTA */
-  #respuesta{justify-content:space-between;gap:14px}
-  .preg{font-weight:900;font-size:clamp(28px,7.4vw,52px);line-height:1.1;margin-top:6px}
-  .preg span{color:var(--honey)}
-  #display{width:min(94vw,560px);min-height:clamp(96px,22vw,150px);border-radius:24px;background:var(--panel);
-    border:4px solid var(--honey);display:flex;align-items:center;justify-content:center;
-    font-size:clamp(72px,20vw,128px);font-weight:900;letter-spacing:4px;color:var(--text)}
-  #display.vacio{color:#3b4350}
-  .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(94vw,560px);flex:1;max-height:520px}
-  .tecla{border:none;border-radius:20px;background:#21262d;color:var(--text);font-family:inherit;font-weight:900;
-    font-size:clamp(38px,10vw,60px);min-height:68px;cursor:pointer;box-shadow:0 5px 0 #0a0d12;transition:transform .06s}
+  /* ---------- TECLADO ---------- */
+  .teclado{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:clamp(6px,min(2vw,1.4vh),12px);width:min(94vw,560px)}
+  .tecla{border:none;border-radius:18px;background:#21262d;color:var(--text);font-family:inherit;font-weight:900;
+    font-size:clamp(24px,min(9vw,5.4vh),60px);min-height:0;cursor:pointer;box-shadow:0 5px 0 #0a0d12;transition:transform .06s}
   .tecla:active{transform:translateY(4px);box-shadow:0 1px 0 #0a0d12;background:#2d333b}
   .tecla.borrar{color:var(--orange)}
   .tecla.ok{background:var(--teal);color:#0d1117;box-shadow:0 5px 0 #00977a}
   .tecla.ok:disabled{opacity:.35}
   .tecla.off{visibility:hidden}
 
-  /* RESULTADO */
-  #resultado .etq{color:var(--muted);font-weight:800;font-size:clamp(20px,5vw,30px);text-transform:uppercase;letter-spacing:1px}
-  #resultado .grande{font-size:clamp(110px,32vw,220px);font-weight:900;line-height:1;color:var(--honey);margin:4px 0 18px}
-  .fila{display:flex;gap:14px;width:min(94vw,560px);margin-bottom:24px}
-  .caja{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 8px}
-  .caja b{display:block;font-size:clamp(44px,12vw,72px);font-weight:900;line-height:1.1}
-  .caja small{color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase}
-  #veredicto{font-weight:900;font-size:clamp(30px,8vw,54px);margin-bottom:26px}
+  /* ---------- RESPUESTA ---------- */
+  #respuesta{justify-content:space-between;gap:clamp(8px,1.6vh,14px)}
+  #respuesta .col{gap:clamp(6px,1.4vh,14px);flex:none}
+  .preg{font-weight:900;font-size:clamp(19px,min(7.4vw,4.4vh),52px);line-height:1.1;margin-top:4px}
+  #display{width:min(94vw,560px);flex:none;height:clamp(54px,min(22vw,12vh),150px);border-radius:24px;background:var(--panel);
+    border:4px solid var(--honey);display:flex;align-items:center;justify-content:center;
+    font-size:clamp(38px,min(19vw,9.5vh),128px);font-weight:900;letter-spacing:3px;color:var(--text)}
+  #display.vacio{color:#3b4350}
+  #respuesta .teclado{flex:1 1 0;min-height:0;max-height:520px}
 
-  /* CONFIGURACIÓN */
-  #config{justify-content:flex-start;gap:16px;overflow-y:auto}
-  #config h2{font-weight:900;font-size:clamp(30px,8vw,48px);margin:6px 0 4px}
-  .campos{width:min(94vw,560px);display:flex;flex-direction:column;gap:14px}
-  .par{display:flex;gap:14px}
-  .campo{flex:1;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:12px 10px;cursor:pointer;text-align:center}
+  /* ---------- RESULTADO ---------- */
+  #resultado .etq{color:var(--muted);font-weight:800;font-size:clamp(18px,5vmin,30px);text-transform:uppercase;letter-spacing:1px}
+  #resultado .grande{font-size:clamp(90px,30vmin,220px);font-weight:900;line-height:1;color:var(--honey);margin:4px 0 2vmin}
+  .fila{display:flex;gap:14px;width:min(94vw,560px);margin-bottom:2.4vmin}
+  .caja{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:1.8vmin 8px}
+  .caja b{display:block;font-size:clamp(38px,11vmin,72px);font-weight:900;line-height:1.1}
+  .caja small{color:var(--muted);font-weight:800;font-size:clamp(13px,3.6vmin,20px);text-transform:uppercase}
+  #paso{color:var(--honey);font-weight:900;font-size:clamp(18px,5vmin,28px);text-transform:uppercase;letter-spacing:.5px}
+  #paso:empty{display:none}
+  #icoResp{height:clamp(48px,min(22vw,11vh),130px);width:auto;margin:-2vmin 0}
+  .tarjetas{display:flex;flex-direction:column;gap:12px;width:min(94vw,560px);margin-bottom:2.4vmin}
+  .tarjeta{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:10px 12px}
+  .tarjeta.ok{border-color:var(--teal)} .tarjeta.no{border-color:var(--orange)}
+  .tarjeta .cab{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:clamp(20px,5.4vmin,30px)}
+  .tarjeta .cab canvas{height:clamp(52px,14vmin,76px);width:auto;margin:-1.5vmin 0}
+  .tarjeta .nums{display:flex;gap:8px;margin-top:4px}
+  .tarjeta .nums div{flex:1}
+  .tarjeta .nums b{display:block;font-size:clamp(34px,10vmin,60px);font-weight:900;line-height:1.1}
+  .tarjeta .nums .real b{color:var(--honey)}
+  .tarjeta .nums small{color:var(--muted);font-weight:800;font-size:clamp(12px,3.2vmin,17px);text-transform:uppercase}
+  #veredicto{margin-bottom:3vmin;font-weight:900;font-size:clamp(40px,12vmin,80px);line-height:1.05}
+  #infoInicio{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:0 0 clamp(12px,3vh,30px);max-width:min(94vw,600px)}
+  #infoInicio span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px;
+    color:var(--text);font-weight:800;font-size:clamp(13px,min(3.8vw,2.5vh),20px);white-space:nowrap}
+  #infoInicio span b{color:var(--honey);font-weight:900}
+
+  /* ---------- CONFIGURACIÓN ---------- */
+  #config{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #config h2{font-weight:900;font-size:clamp(26px,7.5vmin,46px);margin:2px 0 12px}
+  .cfg-cuerpo{width:min(94vw,560px);display:flex;flex-direction:column;gap:14px}
+  .cfg-bloque{display:flex;flex-direction:column;gap:12px}
+  .par{display:flex;gap:12px}
+  .campo{flex:1;background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:10px 8px;cursor:pointer}
   .campo.activo{border-color:var(--honey)}
-  .campo small{display:block;color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase;letter-spacing:.5px}
-  .campo b{display:block;font-size:clamp(44px,12vw,68px);font-weight:900;line-height:1.15}
-  .grupo-tit{color:var(--muted);font-weight:800;font-size:clamp(15px,3.8vw,20px);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
-  .opciones{display:flex;flex-direction:column;gap:10px}
-  .opcion{border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:16px 12px;
-    font-family:inherit;font-weight:900;font-size:clamp(22px,5.6vw,32px);cursor:pointer}
+  .campo.texto{cursor:text}
+  .campo.texto:focus-within{border-color:var(--honey)}
+  #inMarca{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-family:inherit;font-weight:900;
+    font-size:clamp(28px,8vmin,46px);text-align:center;padding:2px 0;user-select:text;-webkit-user-select:text}
+  #inMarca::placeholder{color:#3b4350}
+  .campo small{display:block;color:var(--orange);font-weight:900;font-size:clamp(14px,3.8vmin,19px);text-transform:uppercase;letter-spacing:.4px;line-height:1.15}
+  .campo b{display:block;font-size:clamp(38px,10.5vmin,62px);font-weight:900;line-height:1.15}
+  .grupo-tit{color:var(--orange);font-weight:900;font-size:clamp(14px,3.8vmin,19px);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+  .objetos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .obj{display:flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;
+    padding:6px 10px;font-family:inherit;font-weight:900;font-size:clamp(16px,4.3vmin,22px);cursor:pointer;text-align:left;line-height:1.1}
+  .obj canvas{width:clamp(40px,11vmin,56px);height:clamp(40px,11vmin,56px);flex:none}
+  .obj.sel{border-color:var(--teal);background:rgba(0,212,170,.12);color:var(--teal)}
+  .opciones{display:flex;flex-direction:row;gap:12px}
+  .opcion{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:clamp(56px,14vmin,70px);
+    border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;padding:4px 10px;
+    font-family:inherit;font-weight:900;font-size:clamp(18px,5vmin,28px);cursor:pointer}
   .opcion.sel{border-color:var(--teal);background:rgba(0,212,170,.12);color:var(--teal)}
-  #cfgError{color:var(--orange);font-weight:800;font-size:clamp(17px,4.4vw,22px);min-height:1.3em}
-  .acciones{display:flex;gap:14px;width:min(94vw,560px);margin-top:4px}
-  .acciones .btn{width:auto;flex:1;font-size:clamp(22px,6vw,34px);padding:18px 10px}
-  .btn.gris{background:#21262d;color:var(--text);box-shadow:0 8px 0 #0a0d12}
-  .btn.gris:active{box-shadow:0 2px 0 #0a0d12}
+  .opcion svg{display:block;fill:currentColor}
+  .opcion .f1{width:clamp(46px,12vmin,60px);height:auto}
+  .opcion .f2{width:clamp(36px,9vmin,46px);height:auto}
+  .fl-chip{display:inline-block;height:.8em;width:auto;fill:var(--honey);vertical-align:-.05em;margin-left:2px}
+  #cfgError{color:var(--orange);font-weight:800;font-size:clamp(16px,4.2vmin,22px);min-height:1.3em;margin-top:8px}
+  .acciones{display:flex;gap:14px;width:min(94vw,560px);margin:6px 0 10px}
+  .acciones .btn{width:auto;flex:1;font-size:clamp(20px,5.6vmin,32px);padding:16px 10px}
 
   /* Teclado emergente de configuración */
   #hoja{position:fixed;left:0;right:0;bottom:0;background:#0b0f14;border-top:3px solid var(--honey);border-radius:26px 26px 0 0;
-    padding:16px 16px max(16px,env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:12px;z-index:10;
+    padding:clamp(10px,2vh,16px) 16px max(12px,env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px);z-index:10;
+    max-height:100%;overflow-y:auto;
     box-shadow:0 -12px 40px rgba(0,0,0,.6)}
   #hoja.on{display:flex}
-  #hojaTit{color:var(--muted);font-weight:800;font-size:clamp(17px,4.4vw,22px);text-transform:uppercase}
-  #hojaVal{font-size:clamp(56px,15vw,90px);font-weight:900;line-height:1;color:var(--honey)}
-  #hoja .teclado{flex:none}
-  #hoja .tecla{min-height:62px;font-size:clamp(32px,8.5vw,50px)}
+  #hoja .col{gap:clamp(4px,1vh,8px)}
+  #hojaTit{color:var(--muted);font-weight:800;font-size:clamp(16px,4.2vmin,22px);text-transform:uppercase}
+  #hojaVal{font-size:clamp(36px,min(15vw,8vh),90px);font-weight:900;line-height:1;color:var(--honey)}
+  #hoja .teclado .tecla{height:clamp(40px,min(13vw,8.6vh),70px)}
+  #hojaOk{font-size:clamp(20px,min(6vw,4vh),34px);padding:clamp(8px,1.6vh,14px)}
+
+  /* =========== HORIZONTAL =========== */
+  @media (orientation:landscape){
+    .btn{width:min(60vw,480px)}
+    #inicio .cuerpo{flex-direction:row;gap:4vw}
+    #inicio .col{width:auto;max-width:60vw}
+    #logo{height:34vmin;width:auto;max-width:42vw}
+    #desafio{max-width:38vw}
+    h1{font-size:clamp(28px,10vmin,72px)}
+
+    #respuesta.on{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:stretch}
+    #respuesta .col{justify-content:center}
+    #display{width:100%;height:30vmin;font-size:clamp(56px,21vmin,128px)}
+    #respuesta .teclado{width:100%;max-height:none;height:100%}
+    .tecla{font-size:clamp(24px,8.5vh,60px)}
+    #icoResp{height:clamp(40px,16vh,110px)}
+    .preg{font-size:clamp(19px,min(4vw,7vh),52px)}
+
+    #resultado .cuerpo{display:grid;grid-template-columns:1fr 1.2fr;gap:3vw;align-items:center}
+    #resultado .grande{font-size:clamp(80px,34vmin,220px)}
+    .fila,.tarjetas{width:100%}
+
+    .cfg-cuerpo{width:min(96vw,1100px);display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+    .objetos{grid-template-columns:repeat(2,1fr)}
+    .acciones{width:min(70vw,640px)}
+
+    #hoja{top:0;border-radius:0;border-top:none;display:none;flex-direction:row;padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));gap:4vw}
+    #hoja.on{display:flex}
+    #hoja .col{flex:1;gap:3vmin}
+    #hoja .teclado{flex:1.3;height:100%;width:auto}
+    #hoja .teclado .tecla{height:auto}
+    #hojaOk{width:100%}
+  }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="flechaDer" viewBox="0 0 60 30"><path d="M0 8h32V0l28 15-28 15v-8H0z"/></symbol>
+    <symbol id="flechaIzq" viewBox="0 0 60 30"><path d="M60 8H28V0L0 15l28 15v-8h32z"/></symbol>
+  </defs>
+</svg>
+
 <!-- INICIO -->
 <section id="inicio" class="screen on">
   <button id="btnConfig" aria-label="Configuración">⚙️</button>
-  <div class="logo">🐝</div>
-  <h1>¿Cuántas <span>abejas</span><br>pasaron?</h1>
-  <p class="sub" id="subInicio">Mira con atención: las abejas cruzarán la pantalla durante 6 segundos. ¡Cuéntalas!</p>
-  <button class="btn" id="btnJugar">¡JUGAR!</button>
+  <div class="cuerpo">
+  <div class="col">
+    <div id="desafio"></div>
+    <canvas id="logo" width="256" height="256"></canvas>
+  </div>
+  <div class="col">
+    <h1 id="tituloInicio"></h1>
+    <p class="sub" id="subInicio"></p>
+    <div id="infoInicio"></div>
+    <button class="btn" id="btnJugar">¡JUGAR!</button>
+  </div>
+  </div>
   <div class="marca">CicloRecreoVía</div>
 </section>
 
@@ -119,8 +222,12 @@
 
 <!-- RESPUESTA -->
 <section id="respuesta" class="screen">
-  <div class="preg">¿Cuántas <span>abejas</span> pasaron?</div>
-  <div id="display" class="vacio">0</div>
+  <div class="col">
+    <div id="paso"></div>
+    <canvas id="icoResp" width="256" height="256"></canvas>
+    <div class="preg" id="pregResp"></div>
+    <div id="display" class="vacio">0</div>
+  </div>
   <div class="teclado" id="teclado">
     <button class="tecla" data-k="1">1</button><button class="tecla" data-k="2">2</button><button class="tecla" data-k="3">3</button>
     <button class="tecla" data-k="4">4</button><button class="tecla" data-k="5">5</button><button class="tecla" data-k="6">6</button>
@@ -131,32 +238,42 @@
 
 <!-- RESULTADO -->
 <section id="resultado" class="screen">
-  <div class="etq">Pasaron</div>
-  <div class="grande" id="rReal">0</div>
-  <div class="fila">
-    <div class="caja"><b id="rResp">0</b><small>Tu respuesta</small></div>
-    <div class="caja"><b id="rDif">0</b><small>Diferencia</small></div>
+  <div class="cuerpo">
+  <div class="col" id="resDatos"></div>
+  <div class="col">
+    <div id="veredicto"></div>
+    <button class="btn teal" id="btnOtra">JUGAR DE NUEVO</button>
   </div>
-  <div id="veredicto"></div>
-  <button class="btn teal" id="btnOtra">JUGAR DE NUEVO</button>
+  </div>
 </section>
 
 <!-- CONFIGURACIÓN -->
 <section id="config" class="screen">
   <h2>⚙️ Configuración</h2>
-  <div class="campos">
-    <div class="par">
-      <div class="campo" data-campo="min"><small>Mínimo abejas</small><b id="vMin">500</b></div>
-      <div class="campo" data-campo="max"><small>Máximo abejas</small><b id="vMax">600</b></div>
+  <div class="cfg-cuerpo">
+    <div class="cfg-bloque">
+      <div class="campo texto"><small>Marca o empresa</small>
+        <input id="inMarca" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Escribe la marca"></div>
+      <div class="par">
+        <div class="campo" data-campo="min"><small>Cantidad mínima</small><b id="vMin"></b></div>
+        <div class="campo" data-campo="max"><small>Cantidad máxima</small><b id="vMax"></b></div>
+      </div>
+      <div class="par">
+        <div class="campo" data-campo="seg"><small>Segundos de vuelo</small><b id="vSeg"></b></div>
+        <div class="campo" data-campo="margen"><small>Margen para ganar (±)</small><b id="vMargen"></b></div>
+      </div>
+      <div class="grupo-tit">Sentido del vuelo</div>
+      <div class="opciones">
+        <button class="opcion" data-sentido="ld" aria-label="Solo hacia la derecha"><svg class="f1" viewBox="0 0 60 30"><use href="#flechaDer"/></svg></button>
+        <button class="opcion" data-sentido="ambos" aria-label="Hacia la derecha y hacia la izquierda"><svg class="f2" viewBox="0 0 60 30"><use href="#flechaDer"/></svg><svg class="f2" viewBox="0 0 60 30"><use href="#flechaIzq"/></svg></button>
+      </div>
     </div>
-    <div class="campo" data-campo="seg"><small>Segundos de vuelo (primera a última)</small><b id="vSeg">6</b></div>
-    <div class="grupo-tit">Sentido del vuelo</div>
-    <div class="opciones">
-      <button class="opcion" data-sentido="ld">Solo izquierda → derecha</button>
-      <button class="opcion" data-sentido="ambos">Izquierda → derecha y derecha → izquierda</button>
+    <div class="cfg-bloque">
+      <div class="grupo-tit">Objetos que vuelan (hasta 2)</div>
+      <div class="objetos" id="listaObjetos"></div>
     </div>
-    <div id="cfgError"></div>
   </div>
+  <div id="cfgError"></div>
   <div class="acciones">
     <button class="btn gris" id="cfgCancelar">CANCELAR</button>
     <button class="btn teal" id="cfgGuardar">GUARDAR</button>
@@ -165,116 +282,334 @@
 
 <!-- Teclado emergente para configuración -->
 <div id="hoja">
-  <div id="hojaTit"></div>
-  <div id="hojaVal">0</div>
+  <div class="col">
+    <div id="hojaTit"></div>
+    <div id="hojaVal">0</div>
+    <div id="hojaErr"></div>
+    <button class="btn teal" id="hojaOk">LISTO</button>
+    <button id="hojaCerrar">Cancelar</button>
+  </div>
   <div class="teclado" id="teclado2">
     <button class="tecla" data-k="1">1</button><button class="tecla" data-k="2">2</button><button class="tecla" data-k="3">3</button>
     <button class="tecla" data-k="4">4</button><button class="tecla" data-k="5">5</button><button class="tecla" data-k="6">6</button>
     <button class="tecla" data-k="7">7</button><button class="tecla" data-k="8">8</button><button class="tecla" data-k="9">9</button>
     <button class="tecla" data-k="," id="teclaComa">,</button><button class="tecla" data-k="0">0</button><button class="tecla borrar" data-k="del">⌫</button>
   </div>
-  <button class="btn teal" id="hojaOk" style="font-size:clamp(24px,6.5vw,36px);padding:16px">LISTO</button>
 </div>
 
 <script>
-/* ===== CONFIGURACIÓN (valores por defecto; se guardan en el dispositivo) ===== */
-const DEFECTO = { min:500, max:600, seg:6, sentido:'ld' };
-const CLAVE_LS = 'crv_abejas_config';
+/* =====================================================================
+   VALORES POR DEFECTO (con estos parte el juego cada vez que se abre)
+   ===================================================================== */
+const DEFECTO = { marca:'', min:50, max:150, seg:12, margen:0, objetos:['abeja'], sentido:'ld' };
+const MAX_OBJETOS = 2;
 let cfg = {...DEFECTO};
-try{ const g = JSON.parse(localStorage.getItem(CLAVE_LS)); if(g) cfg = {...DEFECTO, ...g}; }catch(e){}
 
 /* ===== UTILIDADES ===== */
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('es-CL', {maximumFractionDigits:1});
+const fmt = n => Number(n).toLocaleString('es-CL', {maximumFractionDigits:1});
 const rnd = (a,b) => a + Math.random()*(b-a);
-function mostrar(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
-function actualizarTextoInicio(){
-  $('subInicio').textContent = `Mira con atención: las abejas cruzarán la pantalla durante ${fmt(cfg.seg)} segundos. ¡Cuéntalas!`;
+const TAU = Math.PI*2;
+function mostrar(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  if(id==='inicio') animarLogo(); else detenerLogo();
 }
 
-/* ===== CANVAS ===== */
+/* =====================================================================
+   DIBUJOS (unidad s, centrados en 0,0, mirando a la derecha; k = aleteo 0..1)
+   ===================================================================== */
+function ell(c,x,y,rx,ry,rot,fill,stroke){ c.beginPath(); c.ellipse(x,y,rx,ry,rot||0,0,TAU); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.strokeStyle=stroke;c.stroke();} }
+function poly(c,pts,fill,s){ c.beginPath(); pts.forEach(([x,y],i)=> i?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s)); c.closePath(); c.fillStyle=fill; c.fill(); }
+
+function dAbeja(c,s,k){
+  const a = 0.55 + 0.45*k;
+  c.lineWidth = s*0.04;
+  ell(c,-s*.12,-s*.42*a,s*.26,s*.38*a,-.35,'rgba(255,255,255,.88)','rgba(60,80,100,.45)');
+  ell(c, s*.12,-s*.40*a,s*.22,s*.32*a, .35,'rgba(255,255,255,.88)','rgba(60,80,100,.45)');
+  ell(c,0,0,s*.55,s*.36,0,'#facc15');
+  c.save(); c.clip(); c.fillStyle='#1f2328';
+  for(const dx of [-.30,-.02,.26]) c.fillRect(dx*s-s*.07,-s*.4,s*.14,s*.8);
+  c.restore();
+  poly(c,[[-.55,-.06],[-.75,0],[-.55,.06]],'#1f2328',s);
+  ell(c,s*.58,-s*.02,s*.2,s*.2,0,'#1f2328');
+  ell(c,s*.64,-s*.07,s*.065,s*.065,0,'#fff');
+}
+
+function dMosca(c,s,k){
+  const a = 0.45 + 0.55*k;
+  c.strokeStyle='#111'; c.lineWidth=s*.045; c.lineCap='round';
+  for(const [x1,x2,y2] of [[-.05,-.3,.46],[.05,.05,.5],[.15,.32,.44]]){ c.beginPath(); c.moveTo(x1*s,.12*s); c.lineTo(x2*s,y2*s); c.stroke(); }
+  ell(c,-s*.32,s*.04,s*.36,s*.25,0,'#374151');
+  ell(c,-s*.36,-s*.06,s*.2,s*.07,0,'rgba(255,255,255,.18)');
+  ell(c,s*.04,-s*.02,s*.25,s*.25,0,'#1f2937');
+  ell(c,s*.36,s*.02,s*.18,s*.18,0,'#111827');
+  ell(c,s*.42,-s*.02,s*.12,s*.15,0,'#b91c1c');
+  ell(c,s*.45,-s*.08,s*.035,s*.035,0,'rgba(255,255,255,.8)');
+  c.lineWidth=s*.03;
+  ell(c,-s*.25,-s*.18-s*.16*a,s*.42,s*.08+s*.08*a,-.25,'rgba(210,225,240,.72)','rgba(70,80,95,.55)');
+  ell(c,-s*.12,-s*.14-s*.12*a,s*.36,s*.06+s*.07*a,-.45,'rgba(210,225,240,.6)','rgba(70,80,95,.45)');
+}
+
+function dMosquito(c,s,k){
+  const a = 0.4 + 0.6*k;
+  c.strokeStyle='#57534e'; c.lineWidth=s*.028; c.lineCap='round'; c.lineJoin='round';
+  for(const pts of [[[0,.04],[-.25,.34],[-.48,.72]],[[.1,.06],[.06,.4],[-.04,.76]],[[.18,.05],[.4,.34],[.58,.72]]]){
+    c.beginPath(); pts.forEach(([x,y],i)=> i?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s)); c.stroke();
+  }
+  ell(c,-s*.4,s*.04,s*.44,s*.085,0,'#a8a29e');
+  c.save(); c.clip(); c.fillStyle='#57534e';
+  for(let i=0;i<6;i++) c.fillRect((-.78+i*.13)*s,-.1*s,.04*s,.3*s);
+  c.restore();
+  ell(c,s*.1,-s*.01,s*.15,s*.12,0,'#78716c');
+  ell(c,s*.3,0,s*.08,s*.08,0,'#44403c');
+  c.lineWidth=s*.022; c.strokeStyle='#44403c';
+  c.beginPath(); c.moveTo(.36*s,.02*s); c.lineTo(.8*s,.15*s); c.stroke();
+  c.beginPath(); c.moveTo(.32*s,-.06*s); c.lineTo(.42*s,-.2*s); c.stroke();
+  c.lineWidth=s*.02;
+  ell(c,-s*.22,-s*.12-s*.18*a,s*.42,s*.05+s*.05*a,-.2,'rgba(225,235,245,.65)','rgba(90,90,90,.5)');
+}
+
+function alaGiro(c,px,py,ang,dibujo){ c.save(); c.translate(px,py); c.rotate(ang); dibujo(); c.restore(); }
+
+function dPajaro(c,s,k){
+  const ang = -0.5 + 1.6*k;              // -0,5 = abajo, 1,1 = arriba
+  alaGiro(c,-.02*s,-.1*s,ang*.75,()=>ell(c,-s*.28,0,s*.34,s*.11,0,'#1e3a8a'));
+  poly(c,[[-.35,-.06],[-.85,-.2],[-.8,.02],[-.85,.14],[-.35,.1]],'#1e3a8a',s);
+  ell(c,0,0,s*.45,s*.27,0,'#2563eb');
+  ell(c,s*.08,s*.1,s*.3,s*.14,0,'#fb923c');
+  ell(c,s*.42,-s*.1,s*.2,s*.2,0,'#2563eb');
+  poly(c,[[.58,-.15],[.82,-.08],[.58,-.02]],'#f59e0b',s);
+  ell(c,s*.48,-s*.15,s*.06,s*.06,0,'#fff');
+  ell(c,s*.5,-s*.15,s*.035,s*.035,0,'#111');
+  alaGiro(c,-.02*s,-.1*s,ang,()=>ell(c,-s*.3,0,s*.38,s*.13,0,'#1d4ed8'));
+}
+
+function dGanso(c,s,k){
+  const ang = -0.5 + 1.6*k;
+  alaGiro(c,0,-.08*s,ang*.75,()=>ell(c,-s*.34,0,s*.44,s*.12,0,'#5b4f42'));
+  poly(c,[[-.5,-.06],[-.74,-.12],[-.74,.08],[-.5,.08]],'#1c1917',s);
+  ell(c,0,0,s*.56,s*.22,0,'#8b7d6b');
+  ell(c,s*.02,s*.09,s*.46,s*.12,0,'#d6d3cc');
+  c.strokeStyle='#1c1917'; c.lineWidth=s*.13; c.lineCap='round';
+  c.beginPath(); c.moveTo(.4*s,-.05*s); c.quadraticCurveTo(.65*s,-.13*s,.86*s,-.14*s); c.stroke();
+  ell(c,s*.9,-s*.14,s*.13,s*.09,0,'#1c1917');
+  ell(c,s*.87,-s*.11,s*.06,s*.04,0,'#fff');
+  poly(c,[[.99,-.18],[1.1,-.13],[.99,-.1]],'#1c1917',s);
+  alaGiro(c,0,-.08*s,ang,()=>{ ell(c,-s*.36,0,s*.48,s*.14,0,'#6b5e4f'); ell(c,-s*.7,0,s*.17,s*.1,0,'#3f372e'); });
+}
+
+function dAvion(c,s,k){
+  c.lineJoin='round';
+  // ala lejana
+  poly(c,[[.05,-.04],[-.22,-.04],[-.46,-.34],[-.32,-.34]],'#1e293b',s);
+  // cola
+  poly(c,[[-.58,-.09],[-.9,-.09],[-.98,-.54],[-.8,-.54]],'#1e3a8a',s);
+  // fuselaje naranjo con contorno oscuro
+  c.beginPath();
+  c.moveTo(-.95*s,-.1*s); c.lineTo(.6*s,-.13*s); c.quadraticCurveTo(.93*s,-.11*s,.93*s,.02*s);
+  c.quadraticCurveTo(.91*s,.13*s,.6*s,.13*s); c.lineTo(-.8*s,.13*s); c.quadraticCurveTo(-.98*s,.1*s,-.95*s,-.1*s);
+  c.fillStyle='#f97316'; c.fill(); c.strokeStyle='#0f172a'; c.lineWidth=s*.045; c.stroke();
+  c.fillStyle='#1e3a8a'; c.fillRect(-.86*s,.035*s,1.5*s,.05*s);
+  c.fillStyle='#fff';
+  for(let x=-.6;x<=.5;x+=.1){ c.beginPath(); c.arc(x*s,-.045*s,.028*s,0,TAU); c.fill(); }
+  poly(c,[[.68,-.09],[.84,-.07],[.87,-.01],[.68,-.02]],'#0f172a',s);
+  // ala cercana y motor
+  poly(c,[[.12,.05],[-.18,.05],[-.46,.44],[-.3,.44]],'#334155',s);
+  ell(c,-s*.1,s*.21,s*.16,s*.065,0,'#0f172a');
+  poly(c,[[-.68,0],[-.85,0],[-1,.17],[-.9,.17]],'#1e3a8a',s);
+}
+
+function dGlobo(c,s,k){
+  c.save();
+  c.beginPath();
+  c.moveTo(0,.4*s);
+  c.bezierCurveTo(-.3*s,.2*s,-.62*s,-.05*s,-.62*s,-.38*s);
+  c.bezierCurveTo(-.62*s,-.96*s,.62*s,-.96*s,.62*s,-.38*s);
+  c.bezierCurveTo(.62*s,-.05*s,.3*s,.2*s,0,.4*s);
+  c.closePath();
+  c.clip();
+  const col=['#ef4444','#facc15','#f97316','#00d4aa','#3b82f6','#facc15','#ef4444'];
+  const w=1.3*s/col.length;
+  col.forEach((cc,i)=>{ c.fillStyle=cc; c.fillRect(-.65*s+i*w,-s,w+1,1.5*s); });
+  const g=c.createRadialGradient(-.25*s,-.5*s,s*.05,-.1*s,-.3*s,s*.8);
+  g.addColorStop(0,'rgba(255,255,255,.45)'); g.addColorStop(1,'rgba(0,0,0,.18)');
+  c.fillStyle=g; c.fillRect(-s,-s,2*s,2*s);
+  c.restore();
+  c.fillStyle='#92400e'; c.fillRect(-.09*s,.35*s,.18*s,.07*s);
+  c.strokeStyle='#78350f'; c.lineWidth=s*.016;
+  c.beginPath(); c.moveTo(-.07*s,.42*s); c.lineTo(-.11*s,.62*s); c.moveTo(.07*s,.42*s); c.lineTo(.11*s,.62*s); c.stroke();
+  c.fillStyle='#a16207'; c.fillRect(-.13*s,.6*s,.26*s,.17*s);
+  c.strokeStyle='#713f12'; c.lineWidth=s*.012;
+  c.beginPath(); for(let y=.65;y<.77;y+=.05){ c.moveTo(-.13*s,y*s); c.lineTo(.13*s,y*s); } c.stroke();
+}
+
+/* ===== CATÁLOGO DE OBJETOS ===== */
+const OBJ = {
+  abeja:   {nombre:'Abejas',              plural:'abejas',              f:true,  dib:dAbeja,    mult:1.00, aleteo:[38,52], amp:[4,14], frec:[4,9],   anim:true},
+  avion:   {nombre:'Aviones',             plural:'aviones',             f:false, dib:dAvion,    mult:1.35, aleteo:[0,0],   amp:[1,3],  frec:[1,2],   anim:false},
+  mosca:   {nombre:'Moscas',              plural:'moscas',              f:true,  dib:dMosca,    mult:1.10, aleteo:[45,60], amp:[6,18], frec:[6,12],  anim:true},
+  globo:   {nombre:'Globos aerostáticos', plural:'globos aerostáticos', f:false, dib:dGlobo,    mult:1.15, aleteo:[0,0],   amp:[2,6],  frec:[.8,1.6],anim:false},
+  mosquito:{nombre:'Mosquitos',           plural:'mosquitos',           f:false, dib:dMosquito, mult:1.25, aleteo:[50,65], amp:[6,16], frec:[5,11],  anim:true},
+  pajaro:  {nombre:'Pájaros',             plural:'pájaros',             f:false, dib:dPajaro,   mult:1.15, aleteo:[11,15], amp:[3,9],  frec:[2,4],   anim:true},
+  ganso:   {nombre:'Gansos',              plural:'gansos',              f:false, dib:dGanso,    mult:1.20, aleteo:[7,9],   amp:[2,6],  frec:[1.5,3], anim:true}
+};
+const ORDEN = ['abeja','avion','mosca','globo','mosquito','pajaro','ganso'];
+
+/* Pre-dibuja cada objeto en imágenes (cuadros de aleteo) para que se mueva fluido incluso con cientos */
+const SP = 256, US = 100, NF = 8;       // tamaño sprite, unidad, cuadros
+const SPRITES = {};
+for(const key of ORDEN){
+  const o = OBJ[key], n = o.anim ? NF : 1, frames = [];
+  for(let i=0;i<n;i++){
+    const cv = document.createElement('canvas'); cv.width = cv.height = SP;
+    const c = cv.getContext('2d'); c.translate(SP/2, SP/2);
+    o.dib(c, US, n===1 ? .5 : i/(n-1));
+    frames.push(cv);
+  }
+  SPRITES[key] = frames;
+}
+/* ===== ABEJA: diseño Noto Emoji de Google (licencia Apache 2.0), con alas que aletean ===== */
+const NOTO_ABEJA = ["<svg viewBox=\"0 0 128 128\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M111.81 64.6s11.48-1.47 11.83-.66c.56 1.31-7.79 10.14-7.79 10.14l-4.04-9.48z\" style=\"fill:#5c6063\"/><path d=\"M70.05 68.08s6.01-7.13 17.18-9.57S112 60.57 115 68.17c3.24 8.21 2.07 17.42-3.38 24.03-5.73 6.95-14.55 14.36-29.38 13.23-11.77-.89-15.49-5.82-15.49-5.82l3.3-31.53z\" style=\"fill:#fcd41e\"/><path d=\"M99.05 76.34c2.94 7.73 3.57 15.39 3.47 19.24-.09 3.85-.38 5.16-.38 5.16s3.94-2.53 6.38-4.88c2.11-2.03 3.66-4.22 3.66-4.22s1.03-11.17-3-20.55-12.38-13.1-12.38-13.1-2.86-.61-6.1-.23c-3.2.37-7.13 1.78-7.13 1.78s10.69 4.22 15.48 16.8zM74.83 63.85s6.85 3.66 11.26 14.08c4.69 11.07 3.75 27.41 3.75 27.41s-2.91.45-6.1.38c-2.06-.05-5.73-.8-5.73-.8S79.06 91.73 75.3 83c-1.67-3.87-5.91-8.73-5.91-8.73L70 67.7l4.83-3.85z\" style=\"fill:#414340\"/><path d=\"M39.92 89.57s-4.97 2.16-9.48 3.1c-4.5.94-8.26 1.03-9.57 1.13-1.31.09-3 .66-2.72 3.57.24 2.53 3.94 2.27 6.19 2.16 3.66-.19 8.82-1.13 13.33-2.72s9.1-4.04 9.1-4.04l-6.85-3.2z\" style=\"fill:#5a6066\"/>", "<path d=\"M66.25 65.26s21.68-27.59 24.64-31.53c2.96-3.94 7.32-10.98 12.25-11.12 4.93-.14 9.43 4.36 11.68 10.98s2.39 13.29-1.13 17.74c-4.79 6.05-18.02 15.35-28.44 18.02-10.42 2.67-16.47 3.38-16.47 3.38l-2.53-7.47z\" style=\"opacity:.7;fill:#6da3af\"/><path d=\"M65.4 63.29s15.2-26.47 18.44-32.8c3.24-6.34 6.19-12.25 5.35-16.26-.68-3.22-7.04-6.55-15.77-5.28S57.17 13.79 56.11 21.9c-1.13 8.59-.56 33.22-.56 33.22l-1.27 12.11 11.26 1.69-.14-5.63z\" style=\"opacity:.7;fill:#a1c5cb\"/>", "<path d=\"M14.09 47.45s-5.84-4.08-7.95 4.65c-2.45 10.09 5.06 8.3 5.06 8.3l2.89-12.95z\"/><path d=\"M30.91 37.53s-1.41-6.97-3.8-11.9-5.62-8.26-7.18-9.08c-1.62-.84-5.95-1.35-10.21-1.48-2.89-.09-5.7-.14-5.7 2.04 0 2.54 3.24 2.87 5.49 3.1 3.24.33 6.67.75 7.88 1.06 2.25.56 5.14 6.19 6.05 8.73.92 2.53 2.6 9.08 2.6 9.08l4.87-1.55z\" style=\"fill:#848484\"/><path d=\"m58.64 59.21 2.53 4.36s4.22-3.52 4.86-3.45c.63.07 1.76 5.91 1.76 5.91s3.94-.99 4.5-.63c.56.35.28 4.58.28 4.58s4.93.28 5.07.7c.14.42-2.18 4.36-2.18 4.36s3.94 2.39 3.87 3.03c-.07.63-3.38 3.24-3.38 3.24s3.1 3.52 2.82 4.43-4.72 1.13-4.72 1.13 1.06 4.58.77 5c-.28.42-5.21.35-5.21.35s2.39 3.87 2.04 4.29-7.63 1.92-7.63 1.92-3.66 4.08-6.31 4.62c-2.62.53-3.82-.07-3.82-.07l-3.07-3.03s-6.83.63-7.46.21c-.63-.42-.77-8.45-.77-8.45s-4.36.33-4.65-.21.63-5 .63-5l11.4-18.16 8.67-9.13z\" style=\"fill:#fe8d00\"/><path d=\"M49.42 94.54c-2.72-1.93-5.85 1.86-7.53 3.17-2.53 1.97-4.93 5.42-13.16 7.6-4.84 1.28-4.58 3.03-4.08 4.65.62 2.04 3.59 1.83 7.18.84s7.77-3.23 9.43-4.43c2.04-1.48 6.9-6.05 7.81-6.9.92-.84 2.53-3.38.35-4.93zm7.6 2.18c-2.29-.93-3.8.7-5 4.08s-3.45 9.64-4.5 12.04c-1.06 2.39-3.77 6.88-.77 8.38 3.24 1.62 4.72-1.27 5.63-3.24s3.66-8.52 4.43-11.12c.77-2.6 1.2-4.01 1.55-5 .35-.98 1.27-4.08-1.34-5.14zm7.82-.35c-3.2.43-2.6 4.22-2.39 6.97.21 2.75.63 11.61.49 13.44s0 4.93 3.24 4.86c3.24-.07 3.1-3.66 3.17-4.79s-.49-11.97-.56-13.66c-.08-1.68.2-7.38-3.95-6.82z\" style=\"fill:#848484\"/><path d=\"M15.71 43.51c-5.04 5.23-8.46 20.64-5.28 29.63 3.24 9.15 9.85 15.42 21.68 15.91s22.17-6.9 25.9-19.64c3.57-12.2-.97-27.23-13.94-31.82-10.34-3.65-20.9-1.82-28.36 5.92z\" style=\"fill:#febb00\"/><path d=\"M44.57 59.35c0 5.33-4.19 9.65-9.36 9.65s-9.36-3.38-9.36-9.65c0-5.33 4.19-9.71 9.36-9.65 5.77.07 9.36 4.32 9.36 9.65z\"/><path d=\"M13.24 74.67c.74-.74 2.46-3.45 4.22-1.62s-1.34 4.15-1.9 4.65c-.75.66-2.25 1.06-3.03-.07-.53-.78-.2-2.05.71-2.96z\" style=\"fill:#fe8d00\"/><path d=\"M27.25 12.75c-.26 1.95.73 2.55 3.31 3.24 2.34.62 7.1 1.75 8.24 2.53.92.63 3.17 6.41 3.73 13.51.29 3.68.14 7.18 0 9.92-.12 2.28.35 3.8 2.18 4.08 1.66.26 3-.87 3.24-4.08.28-3.87.5-5.94 0-10.98-.38-3.83-1.03-6.99-2.25-11.12-1-3.38-2.57-5.19-4.15-6.34-1.91-1.37-6.05-2.18-9.43-2.53-2.84-.28-4.59-.32-4.87 1.77z\" style=\"fill:#848484\"/></svg>"];
+function cargarAbejaNoto(listo){
+  const frames = SPRITES.abeja, n = frames.length;
+  let pendientes = n;
+  for(let i=0;i<n;i++){
+    const k = n===1 ? 1 : i/(n-1);                 // 1 = alas arriba (como el original), 0 = alas abajo
+    const ang = 38*(1-k), esc = 1 - 0.18*(1-k);
+    const svg = NOTO_ABEJA[0] + `<g transform="translate(66 64) rotate(${ang}) scale(${esc}) translate(-66 -64)">` + NOTO_ABEJA[1] + '</g>' + NOTO_ABEJA[2];
+    const img = new Image();
+    img.onload = () => {
+      const c = frames[i].getContext('2d');
+      c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,SP,SP);
+      c.translate(SP/2, SP/2); c.scale(-1, 1);        // el original mira a la izquierda: se refleja para que mire hacia donde vuela
+      c.drawImage(img, -98, -98, 196, 196);
+      if(--pendientes === 0 && listo) listo();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+}
+
+function cuadroSprite(key, fase){
+  const fr = SPRITES[key]; if(fr.length===1) return fr[0];
+  return fr[Math.round((0.5 + 0.5*Math.sin(fase)) * (fr.length-1))];
+}
+
+/* ===== TEXTOS SEGÚN OBJETO(S) ===== */
+const cuantos = (key, may) => (may ? 'C' : 'c') + (OBJ[key].f ? 'uántas' : 'uántos');
+function preguntaDe(key){ return `¿${cuantos(key,true)} <span>${OBJ[key].plural}</span> pasan?`; }
+const FL_DER = '<svg class="fl-chip" viewBox="0 0 60 30"><use href="#flechaDer"/></svg>';
+const FL_IZQ = '<svg class="fl-chip" viewBox="0 0 60 30"><use href="#flechaIzq"/></svg>';
+function textos(){
+  $('desafio').textContent = cfg.marca ? `Desafío ${cfg.marca}` : '';
+  document.title = (cfg.marca ? `Desafío ${cfg.marca}` : '¿Cuántos pasan?') + ' · CicloRecreoVía';
+  const ob = cfg.objetos, t = $('tituloInicio');
+  if(ob.length === 1){
+    t.innerHTML = `¿${cuantos(ob[0],true)} <span>${OBJ[ob[0]].plural}</span><br>pasan?`;
+  } else {
+    t.innerHTML = `¿${cuantos(ob[0],true)} <span>${OBJ[ob[0]].plural}</span><br>y ${cuantos(ob[1],false)} <span>${OBJ[ob[1]].plural}</span> pasan?`;
+  }
+  t.classList.toggle('dos', ob.length > 1);
+  $('subInicio').innerHTML = `Entre <span data-q="min">${fmt(cfg.min)}</span> y <span data-q="max">${fmt(cfg.max)}</span>`;
+  const amb = ob.length > 1 ? ' en cada uno' : '';
+  $('infoInicio').innerHTML =
+    `<span data-q="margen">Margen de error${amb}: <b>± ${fmt(cfg.margen)}</b></span>` +
+    `<span data-q="seg">Segundos de vuelo: <b>${fmt(cfg.seg)}</b></span>` +
+    (cfg.sentido === 'ambos'
+      ? `<span data-q="sentido">Vuelo en ambos sentidos: ${FL_DER} ${FL_IZQ}</span>`
+      : `<span data-q="sentido">Vuelo en un sentido: ${FL_DER}</span>`);
+}
+function dibujarIcono(canvas, keys, fase){
+  const c = canvas.getContext('2d');
+  if(canvas.width !== SP*keys.length) canvas.width = SP*keys.length;
+  c.clearRect(0,0,canvas.width,canvas.height);
+  keys.forEach((k,i)=> c.drawImage(cuadroSprite(k, fase||0), i*SP, 0));
+}
+
+/* ===== LOGO ANIMADO EN INICIO ===== */
+let logoAnim = null;
+function animarLogo(){
+  detenerLogo();
+  const loop = t => { dibujarIcono($('logo'), cfg.objetos, t/1000*20); logoAnim = requestAnimationFrame(loop); };
+  logoAnim = requestAnimationFrame(loop);
+}
+function detenerLogo(){ if(logoAnim) cancelAnimationFrame(logoAnim); logoAnim = null; }
+
+/* ===== CANVAS DEL VUELO ===== */
 const cv = $('cielo'), ctx = cv.getContext('2d');
 let W=0, H=0, DPR=1;
 function ajustar(){
   DPR = Math.min(window.devicePixelRatio||1, 2);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = W*DPR; cv.height = H*DPR;
-  ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 window.addEventListener('resize', ajustar);
-
-/* ===== DIBUJO DE UNA ABEJA (dir = 1 mira a la derecha, -1 a la izquierda) ===== */
-function dibujarAbeja(x, y, s, fase, dir){
-  ctx.save();
-  ctx.translate(x, y);
-  if(dir < 0) ctx.scale(-1, 1);
-  const ala = 0.55 + 0.45*Math.abs(Math.sin(fase));
-  ctx.fillStyle = 'rgba(255,255,255,.85)';
-  ctx.strokeStyle = 'rgba(60,80,100,.45)'; ctx.lineWidth = s*0.04;
-  ctx.beginPath(); ctx.ellipse(-s*0.12, -s*0.42*ala, s*0.26, s*0.38*ala, -0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse( s*0.12, -s*0.40*ala, s*0.22, s*0.32*ala,  0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath(); ctx.ellipse(0, 0, s*0.55, s*0.36, 0, 0, Math.PI*2); ctx.fill();
-  ctx.save(); ctx.clip();
-  ctx.fillStyle = '#1f2328';
-  for(const dx of [-0.30, -0.02, 0.26]) ctx.fillRect(dx*s - s*0.07, -s*0.4, s*0.14, s*0.8);
-  ctx.restore();
-  ctx.fillStyle = '#1f2328';
-  ctx.beginPath(); ctx.moveTo(-s*0.55, -s*0.06); ctx.lineTo(-s*0.75, 0); ctx.lineTo(-s*0.55, s*0.06); ctx.fill();
-  ctx.beginPath(); ctx.arc(s*0.58, -s*0.02, s*0.2, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(s*0.64, -s*0.07, s*0.065, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-}
+window.addEventListener('orientationchange', ()=>setTimeout(ajustar, 200));
 
 /* ===== JUEGO ===== */
-let abejas = [], total = 0, t0 = 0, anim = null, respuesta = '', DURACION = 6000;
+let items = [], total = 0, totales = {}, t0 = 0, anim = null, respuesta = '', respuestas = [], paso = 0, DURACION = 12000, objsJuego = ['abeja'];
 
-function crearAbejas(){
+function tamBase(){
+  // tamaño según área de pantalla (igual en vertical u horizontal) y cantidad total de objetos
+  const f = total <= 150 ? 0.051 : total <= 350 ? 0.044 : 0.037;
+  return Math.max(18, Math.sqrt(W*H) * f);
+}
+
+function crearItems(){
+  objsJuego = [...cfg.objetos];
   DURACION = cfg.seg * 1000;
-  total = Math.floor(rnd(cfg.min, cfg.max + 1));            // entre mínimo y máximo, ambos incluidos
-  // tamaño según cantidad: menos abejas = más grandes
-  const factor = total <= 150 ? 0.075 : total <= 350 ? 0.065 : 0.055;
-  const tam = Math.max(20, Math.min(W, H) * factor);
-  const margenSup = tam*0.9, margenInf = H*0.14 + tam*0.6;
-  // cuánto tarda cada abeja en cruzar (nunca más del 70% del vuelo total)
-  const durBase = Math.min(2150, DURACION * 0.7);
-  abejas = [];
-  for(let i=0;i<total;i++){
-    const s = tam * rnd(0.85, 1.15);
-    const dur = durBase * rnd(0.8, 1.2);
-    let inicio;
-    if(i===0) inicio = 0;                                   // la primera aparece en t = 0
-    else if(i===1) inicio = DURACION - dur;                 // la última desaparece justo al final
-    else inicio = rnd(0, DURACION - dur);
-    const dir = cfg.sentido === 'ambos' ? (Math.random() < 0.5 ? 1 : -1) : 1;
-    abejas.push({
-      s, dur, inicio, dir,
-      y: rnd(margenSup, H - margenInf),
-      amp: rnd(4, 14), frec: rnd(4, 9), fase0: rnd(0, 6.28),
-      aleteo: rnd(38, 52)
-    });
+  const durBase = Math.min(2300, DURACION * 0.7);             // lo que tarda cada uno en cruzar
+  items = []; totales = {};
+  total = Math.floor(rnd(cfg.min, cfg.max + 1));              // TOTAL (sumando todos los objetos): entre mínimo y máximo
+  if(objsJuego.length === 1) totales[objsJuego[0]] = total;
+  else {
+    // se reparte al azar: cada objeto recibe entre 30% y 70% del total (al menos 1)
+    const a = Math.min(total - 1, Math.max(1, Math.round(total * rnd(0.3, 0.7))));
+    totales[objsJuego[0]] = a; totales[objsJuego[1]] = total - a;
   }
+  for(const key of objsJuego){
+    const o = OBJ[key];
+    const n = totales[key];
+    for(let i=0;i<n;i++){
+      items.push({
+        key, var: rnd(0.85, 1.15), dur: durBase * rnd(0.8, 1.2), inicio: 0,
+        dir: cfg.sentido === 'ambos' ? (Math.random() < 0.5 ? 1 : -1) : 1,
+        yf: Math.random(),
+        amp: rnd(o.amp[0], o.amp[1]), frec: rnd(o.frec[0], o.frec[1]), fase0: rnd(0, TAU),
+        aleteo: rnd(o.aleteo[0], o.aleteo[1]), faseAla: rnd(0, TAU)
+      });
+    }
+  }
+  // mezcla y reparte en el tiempo: el primero aparece en t = 0 y el último desaparece justo al final
+  for(let i=items.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [items[i],items[j]]=[items[j],items[i]]; }
+  items.forEach((a,i)=>{
+    if(i===0) a.inicio = 0;
+    else if(i===1) a.inicio = DURACION - a.dur;
+    else a.inicio = rnd(0, DURACION - a.dur);
+  });
 }
 
 function cuadro(ahora){
-  const t = ahora - t0;
-  ctx.clearRect(0,0,W,H);
-  for(const a of abejas){
+  const t = ahora - t0, ts = t/1000;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const base = tamBase();
+  for(const a of items){
     const p = (t - a.inicio) / a.dur;
     if(p < 0 || p > 1) continue;
-    const izq = -a.s*0.8, der = W + a.s*0.8;
-    const x = a.dir > 0 ? izq + (der - izq) * p : der - (der - izq) * p;
-    const y = a.y + Math.sin(t/1000*a.frec + a.fase0) * a.amp;
-    dibujarAbeja(x, y, a.s, t/1000*a.aleteo, a.dir);
+    const s = base * OBJ[a.key].mult * a.var, R = 1.28*s, borde = 1.15*s;
+    const sup = s*0.9, inf = H*0.14 + s*0.8;
+    const y = sup + a.yf * Math.max(1, H - sup - inf) + Math.sin(ts*a.frec + a.fase0) * a.amp;
+    const x = a.dir > 0 ? -borde + (W + 2*borde) * p : W + borde - (W + 2*borde) * p;
+    ctx.setTransform(a.dir*DPR, 0, 0, DPR, x*DPR, y*DPR);
+    ctx.drawImage(cuadroSprite(a.key, ts*a.aleteo + a.faseAla), -R, -R, 2*R, 2*R);
   }
   if(t < DURACION) anim = requestAnimationFrame(cuadro);
-  else { ctx.clearRect(0,0,W,H); setTimeout(irARespuesta, 250); }
+  else { ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); setTimeout(irARespuesta, 250); }
 }
 
 function cuentaRegresiva(){
-  mostrar('vuelo'); ajustar(); ctx.clearRect(0,0,W,H);
-  crearAbejas();
+  mostrar('vuelo'); ajustar(); ctx.clearRect(0,0,cv.width,cv.height);
+  crearItems();
   const el = $('cuenta'); let n = 3;
   const paso = () => {
     if(n>0){ el.textContent=n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); n--; setTimeout(paso, 900); }
@@ -283,7 +618,14 @@ function cuentaRegresiva(){
   paso();
 }
 
-function irARespuesta(){ respuesta = ''; pintarDisplay(); mostrar('respuesta'); }
+function irARespuesta(){ respuestas = []; paso = 0; prepararPaso(); mostrar('respuesta'); }
+function prepararPaso(){
+  const key = objsJuego[paso];
+  respuesta = ''; pintarDisplay();
+  $('paso').textContent = objsJuego.length > 1 ? `${paso+1} de ${objsJuego.length}` : '';
+  dibujarIcono($('icoResp'), [key], 0);
+  $('pregResp').innerHTML = preguntaDe(key);
+}
 
 function pintarDisplay(){
   const d = $('display');
@@ -296,47 +638,116 @@ $('teclado').addEventListener('click', e=>{
   const b = e.target.closest('.tecla'); if(!b) return;
   const k = b.dataset.k;
   if(k==='del') respuesta = respuesta.slice(0,-1);
-  else if(k==='ok'){ if(respuesta!=='') mostrarResultado(); return; }
+  else if(k==='ok'){
+    if(respuesta==='') return;
+    respuestas.push(parseInt(respuesta,10)); paso++;
+    if(paso < objsJuego.length) prepararPaso(); else mostrarResultado();
+    return;
+  }
   else if(respuesta.length < 5){ respuesta = (respuesta==='0' ? '' : respuesta) + k; }
   pintarDisplay();
 });
 
 function mostrarResultado(){
-  const r = parseInt(respuesta,10);
-  const dif = Math.abs(r - total);
-  $('rReal').textContent = fmt(total);
-  $('rResp').textContent = fmt(r);
-  $('rDif').textContent  = fmt(dif);
-  let v, c;
-  if(dif===0){ v='¡EXACTO! 🏆'; c='var(--teal)'; }
-  else if(dif<=5){ v='¡Muy cerca! 🐝'; c='var(--honey)'; }
-  else if(dif<=15){ v='¡Bien! Casi…'; c='var(--orange)'; }
-  else { v='¡Sigue intentando!'; c='var(--muted)'; }
-  const ver = $('veredicto'); ver.textContent=v; ver.style.color=c;
+  const cont = $('resDatos'); cont.innerHTML = '';
+  const difs = objsJuego.map((k,i)=> Math.abs(respuestas[i] - totales[k]));
+  const gana = difs.every(d => d <= cfg.margen);
+  if(objsJuego.length === 1){
+    const k = objsJuego[0];
+    cont.innerHTML = `<div class="etq">Pasaron</div><div class="grande">${fmt(totales[k])}</div>
+      <div class="fila"><div class="caja"><b>${fmt(respuestas[0])}</b><small>Tu respuesta</small></div>
+      <div class="caja"><b>${fmt(difs[0])}</b><small>Diferencia</small></div></div>`;
+  } else {
+    const wrap = document.createElement('div'); wrap.className = 'tarjetas';
+    objsJuego.forEach((k,i)=>{
+      const t = document.createElement('div');
+      t.className = 'tarjeta ' + (difs[i] <= cfg.margen ? 'ok' : 'no');
+      t.innerHTML = `<div class="cab"><canvas width="256" height="256"></canvas><span>${OBJ[k].nombre}</span></div>
+        <div class="nums"><div class="real"><b>${fmt(totales[k])}</b><small>Pasaron</small></div>
+        <div><b>${fmt(respuestas[i])}</b><small>Tu respuesta</small></div>
+        <div><b>${fmt(difs[i])}</b><small>Diferencia</small></div></div>`;
+      dibujarIcono(t.querySelector('canvas'), [k], 0);
+      wrap.appendChild(t);
+    });
+    cont.appendChild(wrap);
+  }
+  const ver = $('veredicto');
+  if(gana){ ver.textContent = '¡Ganaste!'; ver.style.color = 'var(--teal)'; }
+  else { ver.textContent = '¡Sigue intentando!'; ver.style.color = 'var(--orange)'; }
   mostrar('resultado');
 }
 
-/* ===== PANTALLA DE CONFIGURACIÓN ===== */
+/* =====================================================================
+   PANTALLA DE CONFIGURACIÓN
+   ===================================================================== */
 let borrador = {}, campoActivo = null, entrada = '';
-const TITULOS = { min:'Mínimo de abejas', max:'Máximo de abejas', seg:'Segundos de vuelo' };
+const TITULOS = { min:'Cantidad mínima', max:'Cantidad máxima', seg:'Segundos de vuelo', margen:'Margen para ganar (±)' };
+
+// botones de objetos con su dibujo
+const lista = $('listaObjetos');
+for(const key of ORDEN){
+  const b = document.createElement('button');
+  b.className = 'obj'; b.dataset.obj = key;
+  const c = document.createElement('canvas'); c.width = c.height = SP;
+  c.dataset.obj = key;
+  c.getContext('2d').drawImage(cuadroSprite(key, 0), 0, 0);
+  const sp = document.createElement('span'); sp.textContent = OBJ[key].nombre;
+  b.append(c, sp);
+  b.addEventListener('click', ()=>{
+    const ob = borrador.objetos, i = ob.indexOf(key);
+    $('cfgError').textContent = '';
+    if(i >= 0){
+      if(ob.length === 1){ $('cfgError').textContent = 'Debe quedar al menos un objeto seleccionado.'; return; }
+      ob.splice(i,1);
+    } else {
+      if(ob.length >= MAX_OBJETOS){ $('cfgError').textContent = `Puedes escoger hasta ${MAX_OBJETOS} objetos. Quita uno primero.`; return; }
+      ob.push(key);
+    }
+    pintarConfig();
+  });
+  lista.appendChild(b);
+}
 
 function pintarConfig(){
+  $('inMarca').value = borrador.marca;
   $('vMin').textContent = fmt(borrador.min);
   $('vMax').textContent = fmt(borrador.max);
   $('vSeg').textContent = fmt(borrador.seg);
+  $('vMargen').textContent = fmt(borrador.margen);
   document.querySelectorAll('.opcion').forEach(o=>o.classList.toggle('sel', o.dataset.sentido===borrador.sentido));
+  document.querySelectorAll('.obj').forEach(o=>o.classList.toggle('sel', borrador.objetos.includes(o.dataset.obj)));
 }
-function abrirConfig(){
-  borrador = {...cfg}; $('cfgError').textContent=''; pintarConfig(); mostrar('config');
+function abrirConfig(foco){
+  borrador = {...cfg, objetos:[...cfg.objetos]}; $('cfgError').textContent=''; pintarConfig(); mostrar('config'); $('config').scrollTop = 0;
+  if(foco === 'marca'){ $('inMarca').focus(); destacar($('inMarca').closest('.campo')); }
+  if(foco === 'objetos'){ const l = $('listaObjetos'); l.scrollIntoView({block:'center'}); destacar(l); }
 }
-document.querySelectorAll('.campo').forEach(c=>c.addEventListener('click', ()=>{
-  campoActivo = c.dataset.campo; entrada = '';
-  document.querySelectorAll('.campo').forEach(x=>x.classList.toggle('activo', x===c));
-  $('hojaTit').textContent = TITULOS[campoActivo];
-  $('teclaComa').classList.toggle('off', campoActivo!=='seg');   // decimal solo para segundos
-  $('hojaVal').textContent = fmt(borrador[campoActivo]);
+function destacar(el){ el.classList.remove('destello'); void el.offsetWidth; el.classList.add('destello'); }
+
+function validar(b){
+  if(!(b.min >= b.objetos.length)) return b.objetos.length > 1 ? 'Con 2 objetos, la cantidad mínima debe ser al menos 2.' : 'La cantidad mínima debe ser al menos 1.';
+  if(b.max < b.min) return 'La cantidad máxima no puede ser menor que la mínima.';
+  if(!(b.seg >= 1)) return 'Los segundos deben ser al menos 1.';
+  if(!(b.margen >= 0)) return 'El margen no puede ser negativo.';
+  return '';
+}
+
+/* teclado numérico emergente: desde configuración o directo desde la pantalla de inicio */
+let modoRapido = false, secuencia = null;
+function abrirHoja(campo, rapido, continuar){
+  modoRapido = !!rapido;
+  if(modoRapido && !continuar) borrador = {...cfg, objetos:[...cfg.objetos]};
+  campoActivo = campo; entrada = '';
+  document.querySelectorAll('.campo').forEach(x=>x.classList.toggle('activo', x.dataset.campo===campo));
+  $('hojaTit').textContent = TITULOS[campo] + (secuencia ? ` (${secuencia.indexOf(campo)+1} de ${secuencia.length})` : '');
+  $('hojaErr').textContent = '';
+  $('teclaComa').classList.toggle('off', campo!=='seg');   // decimal solo para segundos
+  $('hojaVal').textContent = fmt(borrador[campo]);
   $('hoja').classList.add('on');
-}));
+}
+function cerrarHoja(){ secuencia = null; $('hoja').classList.remove('on'); document.querySelectorAll('.campo').forEach(x=>x.classList.remove('activo')); }
+
+document.querySelectorAll('.campo:not(.texto)').forEach(c=>c.addEventListener('click', ()=>abrirHoja(c.dataset.campo, false)));
 $('teclado2').addEventListener('click', e=>{
   const b = e.target.closest('.tecla'); if(!b || b.classList.contains('off')) return;
   const k = b.dataset.k;
@@ -348,6 +759,7 @@ $('teclado2').addEventListener('click', e=>{
     if(entrada.replace(',','').length >= 5) return;
     entrada = (entrada==='0' ? '' : entrada) + k;
   }
+  $('hojaErr').textContent = '';
   $('hojaVal').textContent = entrada === '' ? '0' : entrada;
 });
 $('hojaOk').addEventListener('click', ()=>{
@@ -355,28 +767,60 @@ $('hojaOk').addEventListener('click', ()=>{
     const n = parseFloat(entrada.replace(',','.'));
     borrador[campoActivo] = campoActivo==='seg' ? n : Math.round(n);
   }
-  $('hoja').classList.remove('on');
-  document.querySelectorAll('.campo').forEach(x=>x.classList.remove('activo'));
+  if(modoRapido && secuencia && campoActivo === 'min'){
+    // paso 1 de 2: valida solo el mínimo y pasa directo a la cantidad máxima
+    if(!(borrador.min >= borrador.objetos.length)){
+      $('hojaErr').textContent = borrador.objetos.length > 1 ? 'Con 2 objetos, la cantidad mínima debe ser al menos 2.' : 'La cantidad mínima debe ser al menos 1.';
+      borrador.min = cfg.min; entrada=''; $('hojaVal').textContent = fmt(borrador.min); return;
+    }
+    abrirHoja('max', true, true);
+    return;
+  }
+  if(modoRapido){
+    const e = validar(borrador);
+    if(e){ $('hojaErr').textContent = e; borrador[campoActivo] = cfg[campoActivo]; entrada=''; $('hojaVal').textContent = fmt(borrador[campoActivo]); return; }
+    secuencia = null;
+    cfg = {...borrador, objetos:[...borrador.objetos]};
+    cerrarHoja(); textos();
+    return;
+  }
+  cerrarHoja();
   $('cfgError').textContent=''; pintarConfig();
 });
+$('hojaCerrar').addEventListener('click', cerrarHoja);
 document.querySelectorAll('.opcion').forEach(o=>o.addEventListener('click', ()=>{ borrador.sentido = o.dataset.sentido; pintarConfig(); }));
-$('cfgCancelar').addEventListener('click', ()=>{ $('hoja').classList.remove('on'); mostrar('inicio'); });
+$('cfgCancelar').addEventListener('click', ()=>{ cerrarHoja(); mostrar('inicio'); });
 $('cfgGuardar').addEventListener('click', ()=>{
-  const err = $('cfgError');
-  if(!(borrador.min >= 1)) return err.textContent = 'El mínimo debe ser al menos 1.';
-  if(borrador.max < borrador.min) return err.textContent = 'El máximo no puede ser menor que el mínimo.';
-  if(!(borrador.seg >= 1)) return err.textContent = 'Los segundos deben ser al menos 1.';
-  cfg = {...borrador};
-  try{ localStorage.setItem(CLAVE_LS, JSON.stringify(cfg)); }catch(e){}
-  actualizarTextoInicio(); mostrar('inicio');
+  borrador.marca = $('inMarca').value.trim();
+  const e = validar(borrador);
+  if(e) return $('cfgError').textContent = e;
+  cfg = {...borrador, objetos:[...borrador.objetos]};
+  textos(); mostrar('inicio');
+});
+
+$('inMarca').addEventListener('input', e=>{ borrador.marca = e.target.value; });
+
+/* ===== EDICIÓN DIRECTA DESDE LA PANTALLA DE INICIO ===== */
+$('desafio').addEventListener('click', ()=>abrirConfig('marca'));
+$('logo').addEventListener('click', ()=>abrirConfig('objetos'));
+$('subInicio').addEventListener('click', ()=>{
+  secuencia = ['min','max'];          // primero la mínima, al apretar LISTO pasa a la máxima
+  abrirHoja('min', true);
+});
+$('infoInicio').addEventListener('click', e=>{
+  const q = e.target.closest('[data-q]'); if(!q) return;
+  if(q.dataset.q === 'sentido'){ cfg.sentido = cfg.sentido === 'ambos' ? 'ld' : 'ambos'; textos(); return; }
+  abrirHoja(q.dataset.q, true);
 });
 
 /* ===== ARRANQUE ===== */
 $('btnJugar').addEventListener('click', cuentaRegresiva);
 $('btnOtra').addEventListener('click', ()=>mostrar('inicio'));
-$('btnConfig').addEventListener('click', abrirConfig);
-actualizarTextoInicio();
-ajustar();
+$('btnConfig').addEventListener('click', ()=>abrirConfig());
+textos(); ajustar(); animarLogo();
+cargarAbejaNoto(()=>{
+  document.querySelectorAll('canvas[data-obj="abeja"]').forEach(c=>{ const x=c.getContext('2d'); x.clearRect(0,0,SP,SP); x.drawImage(cuadroSprite('abeja',0),0,0); });
+});
 </script>
 </body>
 </html>
