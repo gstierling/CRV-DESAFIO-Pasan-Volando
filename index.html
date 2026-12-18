@@ -36,6 +36,7 @@
   #desafio:empty{display:none}
   @media (orientation:portrait){ #desafio{padding:0 62px} }
   #desafio,#logo,.sub,#infoInicio span{cursor:pointer;transition:transform .08s}
+  .preg{white-space:nowrap;max-width:100%}
   #desafio:active,#logo:active,.sub:active,#infoInicio span:active{transform:scale(.95)}
   #hojaErr{color:var(--orange);font-weight:800;font-size:clamp(15px,4vmin,20px);min-height:1.2em;max-width:90vw}
   #hojaCerrar{background:none;border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:clamp(17px,4.4vmin,22px);padding:4px 12px;cursor:pointer}
@@ -47,6 +48,15 @@
   h1 span,.preg span{color:var(--honey)}
   .sub{display:inline-block;background:rgba(0,212,170,.14);border:3px solid var(--teal);color:var(--teal);border-radius:999px;
     padding:.2em 1em;font-size:clamp(18px,min(6.4vw,4.4vh),42px);font-weight:900;margin-bottom:clamp(10px,2.4vh,30px)}
+  #subInicio{margin-bottom:clamp(6px,1.2vh,14px)}
+  .sub.margen{background:rgba(251,191,36,.14);border-color:var(--honey);color:var(--honey)}
+  .colmena{display:flex;gap:12px;width:min(92vw,520px);margin-top:clamp(12px,2.4vh,22px)}
+  .btn-col{flex:1;border:none;border-radius:18px;font-family:inherit;font-weight:900;cursor:pointer;color:#0d1117;line-height:1.08;
+    font-size:clamp(14px,min(4.4vw,2.6vh),24px);padding:clamp(8px,1.4vh,14px) 8px;transition:transform .08s, box-shadow .08s}
+  .btn-col small{display:block;font-size:.78em;letter-spacing:1px;opacity:.85}
+  .btn-col.normal{background:var(--teal);box-shadow:0 6px 0 #00977a}
+  .btn-col.grande{background:var(--honey);box-shadow:0 6px 0 #b45309}
+  .btn-col:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
   h1.dos{font-size:clamp(20px,min(7.4vw,4.6vh),60px)}
   .marca{flex:none;margin-top:10px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.5px;pointer-events:none}
   #btnConfig{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:56px;height:56px;border-radius:16px;
@@ -73,7 +83,7 @@
 
   /* ---------- RESPUESTA ---------- */
   #respuesta{justify-content:space-between;gap:clamp(8px,1.6vh,14px)}
-  #respuesta .col{gap:clamp(6px,1.4vh,14px);flex:none}
+  #respuesta .col{gap:clamp(6px,1.4vh,14px);flex:none;min-width:0}
   .preg{font-weight:900;font-size:clamp(19px,min(7.4vw,4.4vh),52px);line-height:1.1;margin-top:4px}
   #display{width:min(94vw,560px);flex:none;height:clamp(54px,min(22vw,12vh),150px);border-radius:24px;background:var(--panel);
     border:4px solid var(--honey);display:flex;align-items:center;justify-content:center;
@@ -162,7 +172,7 @@
     #desafio{max-width:38vw}
     h1{font-size:clamp(28px,10vmin,72px)}
 
-    #respuesta.on{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:stretch}
+    #respuesta.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:stretch}
     #respuesta .col{justify-content:center}
     #display{width:100%;height:30vmin;font-size:clamp(56px,21vmin,128px)}
     #respuesta .teclado{width:100%;max-height:none;height:100%}
@@ -207,8 +217,13 @@
   <div class="col">
     <h1 id="tituloInicio"></h1>
     <p class="sub" id="subInicio"></p>
+    <p class="sub margen" id="margenInicio"></p>
     <div id="infoInicio"></div>
     <button class="btn" id="btnJugar">¡JUGAR!</button>
+    <div class="colmena">
+      <button class="btn-col normal" id="btnPremioNormal"><small>COLMENA</small>JUGAR PREMIO NORMAL</button>
+      <button class="btn-col grande" id="btnPremioGrande"><small>COLMENA</small>JUGAR PREMIO GRANDE</button>
+    </div>
   </div>
   </div>
   <div class="marca">CicloRecreoVía</div>
@@ -496,7 +511,16 @@ function cuadroSprite(key, fase){
 
 /* ===== TEXTOS SEGÚN OBJETO(S) ===== */
 const cuantos = (key, may) => (may ? 'C' : 'c') + (OBJ[key].f ? 'uántas' : 'uántos');
-function preguntaDe(key){ return `¿${cuantos(key,true)} <span>${OBJ[key].plural}</span> pasan?`; }
+function preguntaDe(key){ return `¿${cuantos(key,true)} <span>${OBJ[key].plural}</span> pasaron?`; }
+// achica la letra lo necesario para que la pregunta quepa siempre en una sola línea
+function ajustarLinea(el){
+  el.style.fontSize = '';
+  const max = parseFloat(getComputedStyle(el).fontSize);
+  const disponible = el.parentElement.clientWidth;
+  let f = max;
+  while(el.scrollWidth > disponible && f > 10){ f -= 1; el.style.fontSize = f + 'px'; }
+}
+window.addEventListener('resize', ()=>{ if($('respuesta').classList.contains('on')) ajustarLinea($('pregResp')); });
 const FL_DER = '<svg class="fl-chip" viewBox="0 0 60 30"><use href="#flechaDer"/></svg>';
 const FL_IZQ = '<svg class="fl-chip" viewBox="0 0 60 30"><use href="#flechaIzq"/></svg>';
 function textos(){
@@ -511,8 +535,8 @@ function textos(){
   t.classList.toggle('dos', ob.length > 1);
   $('subInicio').innerHTML = `Entre <span data-q="min">${fmt(cfg.min)}</span> y <span data-q="max">${fmt(cfg.max)}</span>`;
   const amb = ob.length > 1 ? ' en cada uno' : '';
+  $('margenInicio').textContent = `Margen de error${amb}: ± ${fmt(cfg.margen)}`;
   $('infoInicio').innerHTML =
-    `<span data-q="margen">Margen de error${amb}: <b>± ${fmt(cfg.margen)}</b></span>` +
     `<span data-q="seg">Segundos de vuelo: <b>${fmt(cfg.seg)}</b></span>` +
     (cfg.sentido === 'ambos'
       ? `<span data-q="sentido">Vuelo en ambos sentidos: ${FL_DER} ${FL_IZQ}</span>`
@@ -618,13 +642,14 @@ function cuentaRegresiva(){
   paso();
 }
 
-function irARespuesta(){ respuestas = []; paso = 0; prepararPaso(); mostrar('respuesta'); }
+function irARespuesta(){ respuestas = []; paso = 0; mostrar('respuesta'); prepararPaso(); }
 function prepararPaso(){
   const key = objsJuego[paso];
   respuesta = ''; pintarDisplay();
   $('paso').textContent = objsJuego.length > 1 ? `${paso+1} de ${objsJuego.length}` : '';
   dibujarIcono($('icoResp'), [key], 0);
   $('pregResp').innerHTML = preguntaDe(key);
+  ajustarLinea($('pregResp'));
 }
 
 function pintarDisplay(){
@@ -814,6 +839,15 @@ $('infoInicio').addEventListener('click', e=>{
 
 /* ===== ARRANQUE ===== */
 $('btnJugar').addEventListener('click', cuentaRegresiva);
+/* Botones COLMENA: juegan directo con una configuración fija (se mantiene la marca) */
+function jugarColmena(margen){
+  cfg = {...cfg, objetos:['abeja'], min:50, max:150, margen, seg:12, sentido:'ld'};
+  textos();
+  cuentaRegresiva();
+}
+$('btnPremioNormal').addEventListener('click', ()=>jugarColmena(2));
+$('btnPremioGrande').addEventListener('click', ()=>jugarColmena(0));
+$('margenInicio').addEventListener('click', ()=>abrirHoja('margen', true));
 $('btnOtra').addEventListener('click', ()=>mostrar('inicio'));
 $('btnConfig').addEventListener('click', ()=>abrirConfig());
 textos(); ajustar(); animarLogo();
