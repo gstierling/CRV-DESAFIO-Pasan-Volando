@@ -41,6 +41,9 @@
   #hojaErr{color:var(--orange);font-weight:800;font-size:clamp(15px,4vmin,20px);min-height:1.2em;max-width:90vw}
   #hojaCerrar{background:none;border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:clamp(17px,4.4vmin,22px);padding:4px 12px;cursor:pointer}
   .destello{animation:destello 1.4s ease-out}
+  #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;display:none}
+  #veredicto.gano{animation:latido .7s ease-in-out 4}
+  @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   @keyframes destello{0%,40%{box-shadow:0 0 0 4px var(--honey)}100%{box-shadow:0 0 0 0 transparent}}
   #logo{height:clamp(60px,min(44vw,29vh - 75px),240px);width:auto;animation:flota 2.2s ease-in-out infinite}
   @keyframes flota{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
@@ -294,6 +297,8 @@
     <button class="btn teal" id="cfgGuardar">GUARDAR</button>
   </div>
 </section>
+
+<canvas id="confeti"></canvas>
 
 <!-- Teclado emergente para configuración -->
 <div id="hoja">
@@ -697,8 +702,9 @@ function mostrarResultado(){
     cont.appendChild(wrap);
   }
   const ver = $('veredicto');
-  if(gana){ ver.textContent = '¡Ganaste!'; ver.style.color = 'var(--teal)'; }
-  else { ver.textContent = '¡Sigue intentando!'; ver.style.color = 'var(--orange)'; }
+  ver.classList.remove('gano');
+  if(gana){ ver.textContent = '¡Ganaste!'; ver.style.color = 'var(--teal)'; void ver.offsetWidth; ver.classList.add('gano'); celebrar(); }
+  else { ver.textContent = 'Perdiste, lo sentimos'; ver.style.color = 'var(--orange)'; }
   mostrar('resultado');
 }
 
@@ -848,7 +854,89 @@ function jugarColmena(margen){
 $('btnPremioNormal').addEventListener('click', ()=>jugarColmena(2));
 $('btnPremioGrande').addEventListener('click', ()=>jugarColmena(0));
 $('margenInicio').addEventListener('click', ()=>abrirHoja('margen', true));
-$('btnOtra').addEventListener('click', ()=>mostrar('inicio'));
+$('btnOtra').addEventListener('click', ()=>{ detenerCelebracion(); mostrar('inicio'); });
+
+/* ===== CELEBRACIÓN AL GANAR: confeti + música festiva (generada en el momento, sin archivos) ===== */
+let confAnim = null, confFin = 0, audioCtx = null;
+function celebrar(){ lanzarConfeti(); tocarFanfarria(); }
+function detenerCelebracion(){
+  if(confAnim) cancelAnimationFrame(confAnim); confAnim = null;
+  $('confeti').style.display = 'none';
+}
+function lanzarConfeti(){
+  const cv = $('confeti'), c = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; cv.style.display = 'block';
+  const colores = ['#f97316','#00d4aa','#fbbf24','#3b82f6','#ef4444','#ffffff','#a855f7'];
+  const N = Math.round(Math.min(260, innerWidth*innerHeight/1800));
+  const piezas = [];
+  for(let i=0;i<N;i++){
+    piezas.push({
+      x: Math.random()*innerWidth, y: -Math.random()*innerHeight*0.9 - 20,
+      w: 7 + Math.random()*8, h: 10 + Math.random()*10,
+      vy: 120 + Math.random()*200, vx: -40 + Math.random()*80,
+      rot: Math.random()*6.28, vr: -6 + Math.random()*12,
+      osc: Math.random()*6.28, color: colores[i % colores.length], circulo: Math.random() < .25
+    });
+  }
+  // dos ráfagas desde las esquinas de abajo
+  for(let i=0;i<80;i++){
+    const izq = i%2===0, ang = (izq ? -1.1 : -2.05) + (Math.random()-.5)*.6, v = 500 + Math.random()*450;
+    piezas.push({ x: izq ? 0 : innerWidth, y: innerHeight, w: 7+Math.random()*7, h: 9+Math.random()*9,
+      vx: Math.cos(ang)*v, vy: Math.sin(ang)*v, rot: Math.random()*6.28, vr: -8+Math.random()*16,
+      osc: Math.random()*6.28, color: colores[i % colores.length], circulo: Math.random()<.25, rafaga: true });
+  }
+  let prev = performance.now(); confFin = prev + 5500;
+  if(confAnim) cancelAnimationFrame(confAnim);
+  const paso = ahora => {
+    const dt = Math.min(.05, (ahora - prev)/1000); prev = ahora;
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+    const desvanecer = Math.max(0, Math.min(1, (confFin - ahora)/900));
+    c.globalAlpha = desvanecer;
+    for(const p of piezas){
+      if(p.rafaga){ p.vy += 900*dt; p.vx *= (1 - 1.2*dt); if(p.vy > 260){ p.rafaga = false; } }
+      p.x += (p.vx + Math.sin(ahora/400 + p.osc)*30)*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+      if(!p.rafaga) p.vx *= (1 - .5*dt);
+      if(p.y > innerHeight + 30) continue;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color;
+      if(p.circulo){ c.beginPath(); c.arc(0,0,p.w/2,0,6.283); c.fill(); }
+      else { c.scale(1, Math.abs(Math.cos(p.rot*1.7))+.15); c.fillRect(-p.w/2,-p.h/2,p.w,p.h); }
+      c.restore();
+    }
+    if(ahora < confFin) confAnim = requestAnimationFrame(paso); else detenerCelebracion();
+  };
+  confAnim = requestAnimationFrame(paso);
+}
+function tocarFanfarria(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime + 0.05;
+    const master = audioCtx.createGain(); master.gain.value = 0.32; master.connect(audioCtx.destination);
+    // melodía festiva propia: [nota MIDI, inicio en tiempos, duración en tiempos]
+    const T = 0.15;
+    const mel = [[72,0,1],[76,1,1],[79,2,1],[84,3,2],[79,5,1],[84,6,4],
+                 [76,11,1],[79,12,1],[84,13,1],[88,14,6]];
+    const acordes = [[[60,64,67],3,4],[[60,64,67],6,5],[[65,69,72],11,3],[[67,72,76],14,6]];
+    const hz = m => 440*Math.pow(2,(m-69)/12);
+    const nota = (m, ini, dur, tipo, vol) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = tipo; o.frequency.value = hz(m);
+      const a = t0 + ini*T, b = a + dur*T;
+      g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol, a+0.02);
+      g.gain.setValueAtTime(vol, Math.max(a+0.03, b-0.08)); g.gain.exponentialRampToValueAtTime(0.0001, b+0.25);
+      o.connect(g); g.connect(master); o.start(a); o.stop(b+0.3);
+    };
+    mel.forEach(([m,i,d])=>{ nota(m,i,d,'square',0.18); nota(m+12,i,d,'triangle',0.10); });
+    acordes.forEach(([ms,i,d])=> ms.forEach(m=>nota(m-12,i,d,'triangle',0.12)));
+    // redoble suave de platillos (ruido) al final
+    const dur = 1.2, buf = audioCtx.createBuffer(1, audioCtx.sampleRate*dur, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 2);
+    const ruido = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), gr = audioCtx.createGain();
+    ruido.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 6000; gr.gain.value = 0.25;
+    ruido.connect(hp); hp.connect(gr); gr.connect(master); ruido.start(t0 + 14*T);
+  }catch(e){ /* si el navegador no permite sonido, solo se ve el confeti */ }
+}
 $('btnConfig').addEventListener('click', ()=>abrirConfig());
 textos(); ajustar(); animarLogo();
 </script>
